@@ -1,0 +1,15 @@
+{
+  "name": "isa-estudos",
+  "version": "1.0.0",
+  "description": "Cronograma de estudos da Isa para o concurso da Receita Federal, com login e dados salvos no Turso",
+  "main": "server/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}
