@@ -194,7 +194,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 
   <button class="quote" id="quote" type="button" aria-label="Trocar frase">
     <q id="qtext"></q>
-    <small>Clóvis de Barros Filho · toque para outra frase</small>
+    <small><span id="qautor"></span> · toque para outra frase</small>
   </button>
 
   <nav role="tablist">
@@ -367,14 +367,26 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 
 <script>
 (function(){
+  const CLOVIS='Clóvis de Barros Filho';
   const QUOTES = [
-    "Você tem brio?",
-    "Como pode um cara escrever uma coisa que eu não entenda? Não tem como. Eu vou ler essa merda até entender.",
-    "O cara descobriu. Você só tem que aplicar. E você erra? Vai ser burro na cadeia.",
-    "Ninguém precisa continuar onde está.",
-    "Pra trás, nem pra pegar impulso!",
-    "Eu tenho a chance de fazer aqui melhor do que ontem.",
-    "Você sempre encontra na falta a sua grande motivação."
+    {t:"Você tem brio?",a:CLOVIS},
+    {t:"Como pode um cara escrever uma coisa que eu não entenda? Não tem como. Eu vou ler essa merda até entender.",a:CLOVIS},
+    {t:"O cara descobriu. Você só tem que aplicar. E você erra? Vai ser burro na cadeia.",a:CLOVIS},
+    {t:"Ninguém precisa continuar onde está.",a:CLOVIS},
+    {t:"Pra trás, nem pra pegar impulso!",a:CLOVIS},
+    {t:"Eu tenho a chance de fazer aqui melhor do que ontem.",a:CLOVIS},
+    {t:"Você sempre encontra na falta a sua grande motivação.",a:CLOVIS},
+    {t:"Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.",a:'Sêneca'},
+    {t:"O que está no caminho torna-se o caminho.",a:'Marco Aurélio'},
+    {t:"Primeiro diga a si mesmo o que você quer ser; depois faça o que tem de fazer.",a:'Epicteto'},
+    {t:"Quem tem um porquê para viver suporta quase qualquer como.",a:'Friedrich Nietzsche'},
+    {t:"O segredo da existência humana não está só em viver, mas em saber para que se vive.",a:'Fiódor Dostoiévski'},
+    {t:"A sorte favorece os audazes.",a:'Virgílio'},
+    {t:"Somos o que repetidamente fazemos. A excelência, portanto, não é um feito, mas um hábito.",a:'Will Durant, sobre Aristóteles'},
+    {t:"O sucesso é a soma de pequenos esforços repetidos dia após dia.",a:'Robert Collier'},
+    {t:"Comece onde você está. Use o que você tem. Faça o que você pode.",a:'Arthur Ashe'},
+    {t:"A disciplina é a ponte entre metas e realizações.",a:'Jim Rohn'},
+    {t:"Não importa o quão devagar você vá, desde que não pare.",a:'Provérbio atribuído a Confúcio'}
   ];
 
   /* ---------- estado: salvo na conta (db) com cópia neste aparelho ---------- */
@@ -440,7 +452,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   /* ---------- frases ---------- */
   let qi=new Date().getDate()%QUOTES.length;
   const qt=document.getElementById('qtext');
-  const showQ=()=>{qt.textContent=QUOTES[qi]};
+  const qa=document.getElementById('qautor');
+  const showQ=()=>{qt.textContent=QUOTES[qi].t;qa.textContent=QUOTES[qi].a};
   showQ();
   document.getElementById('quote').addEventListener('click',()=>{qi=(qi+1)%QUOTES.length;showQ()});
 
