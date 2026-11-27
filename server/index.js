@@ -65,7 +65,10 @@ async function api(req, res, route) {
     const body = await readJson(req);
     const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
     if (!isObj(body.log) || !isObj(body.kv)) return send(res, 400, { error: 'Dados inválidos.' });
-    const data = JSON.stringify({ log: body.log, kv: body.kv, v: 1 });
+    if (body.extra !== undefined && !isObj(body.extra)) return send(res, 400, { error: 'Dados inválidos.' });
+    if (body.cfg !== undefined && body.cfg !== null && !isObj(body.cfg)) return send(res, 400, { error: 'Dados inválidos.' });
+    // log/kv: marcações da Receita · extra: marcações dos outros concursos · cfg: concursos e configurações
+    const data = JSON.stringify({ log: body.log, kv: body.kv, extra: body.extra || {}, cfg: body.cfg || null, v: 2 });
     await db.run(`INSERT INTO study_state (user_id, data, updated_at) VALUES (?, ?, datetime('now'))
       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, user.id, data);
     return send(res, 200, { ok: true });

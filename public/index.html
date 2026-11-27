@@ -54,7 +54,7 @@ h1{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,6vw,44px);l
 .quote small{color:var(--muted);font-size:13px}
 .quote:focus-visible,.tab:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--lilac);outline-offset:2px}
 
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:5px;border-radius:18px;border:1.5px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:5px;border-radius:18px;border:1.5px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .tab{border:0;background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:500;font-size:15px;padding:10px 2px;border-radius:13px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab[aria-selected="true"]{background:color-mix(in srgb,var(--rose) 22%,transparent);color:var(--ink)}
@@ -156,8 +156,15 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:6px}
 .loginbox{background:var(--surface);width:min(400px,100%);box-shadow:0 10px 40px color-mix(in srgb,var(--ink) 15%,transparent)}
 .field{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--muted)}
 .field input{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;font-weight:400;background:var(--bg);color:var(--ink)}
+.selpill{gap:6px}
+.selpill select{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer;max-width:200px}
+.field input,.field select{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;font-weight:400;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.mat{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.mat .minput{flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-weight:700;background:var(--bg);color:var(--ink)}
+.mat select{border:1.5px solid var(--line);border-radius:12px;padding:8px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);resize:vertical}
-@media (max-width:420px){.tab{font-size:13px}}
+@media (max-width:560px){nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}.tab{padding:10px 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -178,7 +185,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 <div class="wrap">
   <header>
     <div class="rowend"><span class="hello">Ada · oi, Isa</span><button class="btn" type="button" id="sair">Sair</button></div>
-    <h1>Rumo ao Analista-Tributário da Receita</h1>
+    <h1 id="ptitulo">Rumo ao Analista-Tributário da Receita</h1>
     <p class="sub">Cronograma progressivo: do básico ao avançado, um bloco de cada vez.</p>
     <div class="count" id="count"></div>
   </header>
@@ -193,6 +200,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     <button class="tab" role="tab" data-v="progresso" aria-selected="false">Progresso</button>
     <button class="tab" role="tab" data-v="fases" aria-selected="false">Fases</button>
     <button class="tab" role="tab" data-v="trilhas" aria-selected="false">Trilhas</button>
+    <button class="tab" role="tab" data-v="concursos" aria-selected="false">Concursos</button>
     <button class="tab" role="tab" data-v="metodo" aria-selected="false">Método</button>
   </nav>
 
@@ -262,6 +270,55 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   <!-- TRILHAS -->
   <section id="v-trilhas" class="phases" hidden></section>
 
+  <!-- CONCURSOS -->
+  <section id="v-concursos" class="phases" hidden>
+    <div class="card">
+      <div class="dayhead"><div><div class="eyebrow">Seus concursos</div><h2>Concursos</h2></div><button class="btn soft" type="button" id="cnovo">+ Novo concurso</button></div>
+      <p class="muted" style="margin:0">Cada concurso tem o próprio cronograma e as próprias marcações. Troque de concurso aqui ou no seletor lá em cima.</p>
+      <div class="discs" id="clista"></div>
+    </div>
+
+    <div class="card" id="ced" hidden>
+      <h2 id="cedtitulo">Novo concurso</h2>
+      <div class="grid2">
+        <label class="field"><span>Nome do concurso *</span><input id="cnome" placeholder="Ex.: TCE-GO"></label>
+        <label class="field"><span>Cargo</span><input id="ccargo" placeholder="Ex.: Analista de Controle Externo"></label>
+        <label class="field"><span>Banca</span><input id="cbanca" placeholder="Ex.: FGV"></label>
+        <label class="field"><span>Data da prova *</span><input id="cprova" type="date"></label>
+        <label class="field"><span>Começar em</span><input id="cinicio" type="date"></label>
+      </div>
+
+      <h3>Seu ritmo</h3>
+      <div class="grid2">
+        <label class="field"><span>Horas de estudo por dia</span><select id="choras">
+          <option value="2">2 horas (1 bloco)</option><option value="4">4 horas (2 blocos)</option><option value="6">6 horas (3 blocos)</option><option value="8">8 horas (4 blocos)</option><option value="10">10 horas (5 blocos)</option><option value="12">12 horas (6 blocos)</option>
+        </select></label>
+        <label class="wk" style="align-self:end"><input type="checkbox" id="crev"> Domingo de revisão (se não estudar no domingo)</label>
+      </div>
+      <div class="field"><span>Dias de estudo</span><div class="weeks" id="cdias"></div></div>
+
+      <h3>Edital</h3>
+      <p class="muted" style="margin:0">A Ada lê o edital e separa as matérias e os assuntos. Depois você confere e corrige.</p>
+      <div class="rowend" style="justify-content:flex-start"><input type="file" id="cpdf" accept="application/pdf,.pdf" style="flex:1;min-width:0"><button class="btn soft" type="button" id="cpdfbtn">Ler edital</button></div>
+      <details><summary class="muted" style="cursor:pointer;font-weight:700">Ou cole o texto do conteúdo programático</summary>
+        <textarea id="ctexto" rows="5" placeholder="Copie do edital o trecho do conteúdo programático e cole aqui"></textarea>
+        <div style="margin-top:8px"><button class="btn" type="button" id="ctxtbtn">Ler texto</button></div>
+      </details>
+      <p class="muted" id="cmsg" style="margin:0;font-size:14px" role="status"></p>
+
+      <h3>Matérias</h3>
+      <div class="discs" id="cmaterias"></div>
+      <div><button class="btn" type="button" id="caddmat">+ Adicionar matéria</button></div>
+
+      <div class="note" id="cprev"></div>
+      <p class="muted" id="cedmsg" style="margin:0;font-size:14px" role="alert"></p>
+      <div class="rowend">
+        <div class="rowend" style="gap:8px"><button class="btn soft" type="button" id="csalvar">Salvar e abrir</button><button class="btn" type="button" id="ccancelar">Cancelar</button></div>
+        <button class="btn" type="button" id="cexcluir" hidden>Excluir concurso</button>
+      </div>
+    </div>
+  </section>
+
   <!-- MÉTODO -->
   <section id="v-metodo" class="phases" hidden>
     <div class="card">
@@ -320,25 +377,32 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 
   /* ---------- estado: salvo na conta (db) com cópia neste aparelho ---------- */
   const LS_KEY='estudos-isa';
-  let S={log:{},kv:{}};
-  try{const c=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(c&&typeof c==='object') S={log:c.log||{},kv:c.kv||{}};}catch(e){}
+  // log/kv: marcações da Receita · extra[id]: marcações de cada outro concurso · cfg: concursos e configurações
+  let S={log:{},kv:{},extra:{},cfg:null};
+  try{const c=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(c&&typeof c==='object') S={log:c.log||{},kv:c.kv||{},extra:c.extra||{},cfg:c.cfg||null};}catch(e){}
+  function cfg(){ if(!S.cfg||typeof S.cfg!=='object') S.cfg={ativo:'rfb',concursos:[],rfbProva:null}; if(!Array.isArray(S.cfg.concursos)) S.cfg.concursos=[]; return S.cfg; }
+  const concAtivo=()=>cfg().concursos.find(x=>x.id===cfg().ativo)||null;
+  function CS(){ const c=concAtivo(); if(!c) return S; S.extra=S.extra||{}; return S.extra[c.id]=S.extra[c.id]||{log:{},kv:{}}; }
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const ui={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-  const kvGet=(k,d)=>(k in S.kv?S.kv[k]:d);
-  function kvSet(k,v){S.kv[k]=v;changed()}
+  const kvGet=(k,d)=>{const kv=CS().kv;return k in kv?kv[k]:d};
+  function kvSet(k,v){CS().kv[k]=v;changed()}
   function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
   let ref=null,dirty=false,timer=null,writing=Promise.resolve(),merged=false;
   function changed(){saveLocal();dirty=true;ui.set('estudos-pendente',true);if(ref){clearTimeout(timer);timer=setTimeout(flush,700)}}
   function flush(){
     if(!ref) return;
-    const body={log:S.log,kv:S.kv,v:1};
+    const body={log:S.log,kv:S.kv,extra:S.extra||{},cfg:S.cfg||null,v:2};
     dirty=false;
     writing=writing.then(()=>ref.set(body)).then(()=>{ui.set('estudos-pendente',false);setStatus('cloud')}).catch(()=>setStatus('offline'));
   }
   const SYNC_TXT={cloud:'Salvo na sua conta: igual em todos os aparelhos',loading:'Conectando à sua conta…',local:'Entre na sua conta para salvar em todos os aparelhos',offline:'Sem internet agora. Guardado neste aparelho; envio quando voltar.'};
   function setStatus(s){const el=document.getElementById('sync');el.dataset.s=s;el.querySelector('span').textContent=SYNC_TXT[s]}
+  function mergeLog(a,b){const out=JSON.parse(JSON.stringify(b||{}));for(const d in (a||{})){out[d]=out[d]||{};for(const k in a[d]){out[d][k]=Math.max(out[d][k]||0,a[d][k]||0)}}return out}
   function mergeStates(local,remote){
-    const out={log:JSON.parse(JSON.stringify(remote.log||{})),kv:Object.assign({},local.kv,remote.kv||{})};
-    for(const d in local.log){out.log[d]=out.log[d]||{};for(const k in local.log[d]){out.log[d][k]=Math.max(out.log[d][k]||0,local.log[d][k]||0)}}
+    const out={log:mergeLog(local.log,remote.log),kv:Object.assign({},local.kv,remote.kv||{}),extra:{},cfg:remote.cfg||local.cfg||null};
+    const ids=new Set([...Object.keys(local.extra||{}),...Object.keys(remote.extra||{})]);
+    ids.forEach(id=>{const a=(local.extra||{})[id]||{},b=(remote.extra||{})[id]||{};out.extra[id]={log:mergeLog(a.log,b.log),kv:Object.assign({},a.kv,b.kv)}});
     return out;
   }
   async function connect(){
@@ -386,7 +450,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   const B4={t:'Questões + revisão + caderno de erros',d:'Mínimo de 30 questões do que estudou hoje. Revisão 24h/7d/30d.',a:'rev'};
   const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 
-  const PHASES=[
+  const RFB_PHASES=[
     {id:0,name:'Aquecimento',start:'2026-11-27',end:'2026-11-29',goal:'Pegar o ritmo e organizar o material antes da Fase 1.',
      week:{
       def:[{t:'Contabilidade · Módulo 1',d:'Patrimônio, ativo, passivo, PL e equação patrimonial.',a:'cont'},{t:'Direito Tributário · Sistema Tributário Nacional',d:'Competência tributária (arts. 145 a 156 da CF).',a:'trib'},{t:'Organizar o material',d:'Separe os PDFs do curso por matéria e monte o caderno de erros.',a:'adm'}],
@@ -430,7 +494,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   ];
 
   /* disciplinas do curso, já sem as repetidas */
-  const DISC=[
+  const RFB_DISC=[
     {k:'cont',n:'Contabilidade Geral',c:'var(--rose)',re:/Contabilidade/},
     {k:'analise',n:'Análise das Demonstrações Contábeis',c:'var(--rose)',re:/Análise/},
     {k:'trib',n:'Direito Tributário',c:'var(--lilac)',re:/CTN|Sistema Tributário Nacional|Tributário e Legislação/},
@@ -458,19 +522,18 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const fmt=s=>{const [y,m,d]=s.split('-');return d+'/'+m};
   const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-  const EXAM='2027-04-04', START='2026-11-27';
+  const RFB_EXAM='2027-04-04', RFB_START='2026-11-27';
+  let PHASES=RFB_PHASES, DISC=RFB_DISC, TRAILS=[], EXAM=RFB_EXAM, START=RFB_START, PLAN={}, blocksFor=null;
   const now=new Date(); now.setHours(0,0,0,0);
   const todayS=iso(now);
 
-  const days=Math.max(0,Math.round((parse(EXAM)-now)/864e5));
-  document.getElementById('count').innerHTML='<span class="pill"><b>'+days+'</b> dias até a prova (estimativa: início de abril/2027)</span><span class="pill">Edital previsto: dezembro/2026</span>';
 
   function phaseOf(s){
     if(s<PHASES[0].start) return PHASES[0];
     for(const p of PHASES){ if(s>=p.start && s<=p.end) return p; }
     return PHASES[PHASES.length-1];
   }
-  function blocksFor(d){
+  function rfbBlocksFor(d){
     const s=iso(d), p=phaseOf(s), wd=d.getDay();
     let list = p.week ? (wd===0 ? p.week.sun : p.week.def) : p.days[wd];
     const out=list.slice();
@@ -481,13 +544,15 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   }
 
   /* blocos previstos por disciplina, dia a dia, até a prova */
-  const PLAN={}; DISC.forEach(x=>PLAN[x.k]={total:0,byDate:[]});
-  for(let d=parse(START); iso(d)<=EXAM; d.setDate(d.getDate()+1)){
-    const s=iso(d);
-    blocksFor(d).out.forEach(b=>{
-      const ks=DISC.filter(x=>x.re.test(b.t)).map(x=>x.k);
-      ks.forEach(k=>{PLAN[k].total+=1/ks.length;PLAN[k].byDate.push([s,1/ks.length])});
-    });
+  function computePlan(){
+    PLAN={}; DISC.forEach(x=>PLAN[x.k]={total:0,byDate:[]});
+    for(let d=parse(START); iso(d)<=EXAM; d.setDate(d.getDate()+1)){
+      const s=iso(d);
+      blocksFor(d).out.forEach(b=>{
+        const ks=b.ks||DISC.filter(x=>x.re&&x.re.test(b.t)).map(x=>x.k);
+        ks.forEach(k=>{if(PLAN[k]){PLAN[k].total+=1/ks.length;PLAN[k].byDate.push([s,1/ks.length])}});
+      });
+    }
   }
   const expectedBy=(k,s)=>PLAN[k].byDate.reduce((a,[d,w])=>d<=s?a+w:a,0);
   const firstDate=k=>PLAN[k].byDate.length?PLAN[k].byDate[0][0]:null;
@@ -502,10 +567,11 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     document.getElementById('dphase').textContent=p.name+hint;
     const done=kvGet('d:'+s,[]);
     const box=document.getElementById('blocks'); box.innerHTML='';
+    if(!out.length){box.innerHTML='<p class="muted" style="margin:0">Dia livre no seu ritmo. Descanse, que amanhã tem mais. 🌿</p>';}
     out.forEach((b,i)=>{
       const lab=document.createElement('label');
       lab.className='block'+(done.includes(i)?' done':'');
-      lab.style.setProperty('--c',C[b.a]);
+      lab.style.setProperty('--c',b.c||C[b.a]);
       const lbl = b===B4?'Bloco 4':(cur.getDay()===0?'Parte '+(i+1):'Bloco '+(i+1));
       lab.innerHTML='<input type="checkbox" id="b'+i+'"'+(done.includes(i)?' checked':'')+'><div><div class="bmeta">'+lbl+'</div><div class="bt"></div><div class="bd"></div></div>';
       lab.querySelector('.bt').textContent=b.t; lab.querySelector('.bd').textContent=b.d;
@@ -529,8 +595,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   /* ---------- PROGRESSO ---------- */
   let pcur=new Date(now);
   let sortMode=ui.get('sort','att');
-  const doneOf=k=>Object.values(S.log).reduce((a,day)=>a+(day[k]||0),0);
-  const lastOf=k=>{let l=null;for(const d in S.log){if((S.log[d][k]||0)>0&&(!l||d>l))l=d}return l};
+  const doneOf=k=>Object.values(CS().log).reduce((a,day)=>a+(day[k]||0),0);
+  const lastOf=k=>{const L=CS().log;let l=null;for(const d in L){if((L[d][k]||0)>0&&(!l||d>l))l=d}return l};
   function ago(s){
     if(!s) return 'ainda não estudou';
     const n=Math.round((now-parse(s))/864e5);
@@ -542,9 +608,9 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     const s=iso(pcur);
     document.getElementById('plabel').textContent=(s===todayS?'Marcando para hoje · ':'Marcando para · ')+DIAS[pcur.getDay()];
     document.getElementById('ptitle').textContent=pcur.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
-    const day=S.log[s]||{};
+    const day=CS().log[s]||{};
     const nDay=Object.values(day).reduce((a,b)=>a+b,0);
-    const planned=blocksFor(pcur).out.filter(b=>b!==B4).map(b=>b.t).join(' · ');
+    const planned=blocksFor(pcur).out.filter(b=>b!==B4).map(b=>b.t).join(' · ')||'dia livre';
     document.getElementById('psum').textContent=(nDay?nDay+(nDay===1?' bloco marcado':' blocos marcados')+' neste dia. ':'Nenhum bloco marcado neste dia. ')+'No cronograma: '+planned+'.';
 
     const rows=DISC.map(x=>{
@@ -574,9 +640,9 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
       el.querySelector('.dname').textContent=r.n;
       const minus=el.querySelector('.minus'); minus.disabled=r.today===0;
       const step=delta=>{
-        const dd=Object.assign({},S.log[s]||{});
+        const L=CS().log; const dd=Object.assign({},L[s]||{});
         dd[r.k]=Math.max(0,(dd[r.k]||0)+delta); if(!dd[r.k]) delete dd[r.k];
-        if(Object.keys(dd).length) S.log[s]=dd; else delete S.log[s];
+        if(Object.keys(dd).length) L[s]=dd; else delete L[s];
         changed(); renderProg();
       };
       minus.onclick=()=>step(-1);
@@ -594,11 +660,11 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 
   /* ---------- FASES ---------- */
   const vf=document.getElementById('v-fases');
-  const curPhase=phaseOf(todayS).id;
-  const openFase=new Set([curPhase]);
+  let openFase=new Set();
   function renderFases(){
     vf.innerHTML='';
     PHASES.forEach(p=>{
+      if(p.custom){vf.appendChild(faseCustom(p));return}
       const el=document.createElement('details'); el.className='card phase'; el.open=openFase.has(p.id);
       el.addEventListener('toggle',()=>{el.open?openFase.add(p.id):openFase.delete(p.id)});
       el.style.setProperty('--c',['var(--butter)','var(--rose)','var(--lilac)','var(--mint)','var(--sky)'][p.id]);
@@ -628,7 +694,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   vf.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)kvSet(k,e.target.checked)});
 
   /* ---------- TRILHAS ---------- */
-  const TRAILS=[
+  const RFB_TRAILS=[
     {k:'cont',name:'Contabilidade Geral → Análise',c:'var(--rose)',note:'Na ordem. Só avance quando conseguir fazer as questões do item sem consultar.',items:[
       'Patrimônio, ativo, passivo, PL e equação patrimonial','Contas, plano de contas, partidas dobradas, lançamentos e razonetes','Regime de competência x caixa; apuração do resultado','Estrutura Conceitual (CPC 00)','Operações com mercadorias, CMV e inventário (PEPS, média ponderada)','Tributos sobre compras e vendas (ICMS, IPI, PIS/Cofins recuperáveis e não recuperáveis)','Estoques (CPC 16)','Imobilizado, depreciação, amortização e exaustão (CPC 27); Intangível (CPC 04)','Provisões, passivos e ativos contingentes (CPC 25)','Balanço Patrimonial e DRE (Lei 6.404/76 e CPC 26)','DFC (CPC 03), DMPL e DVA (CPC 09)','Destinação do resultado: reservas e dividendos','Análise vertical e horizontal','Índices de liquidez e endividamento','Índices de rentabilidade, prazos médios e ciclos']},
     {k:'trib',name:'Direito Tributário → Legislação → Reforma',c:'var(--lilac)',note:'Primeiro o CTN (base de tudo), depois os tributos federais, o consumo e a reforma. A jurisprudência fecha a trilha.',items:[
@@ -643,7 +709,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
       'Administração Geral: funções administrativas','Administração Geral: liderança, motivação e comunicação','Administração Pública: modelos de gestão e governança','Administração Pública: controle e gestão por resultados','Administração Financeira: orçamento e ciclo orçamentário','Administração Financeira: receita e despesa pública','Compras e Materiais: gestão de estoques e classificação ABC','Compras e Materiais: compras públicas e logística','Legislação Aduaneira: território, controle e despacho','Legislação Aduaneira: regimes, tributos e penalidades']}
   ];
   const vt=document.getElementById('v-trilhas');
-  const openTrail=new Set(['cont']);
+  let openTrail=new Set(['cont']);
   function renderTrilhas(){
     vt.innerHTML='';
     TRAILS.forEach(t=>{
@@ -667,11 +733,11 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     });
   }
 
-  function renderAll(){renderDay();renderProg();renderFases();renderTrilhas()}
+  function renderAll(){renderHeader();renderDay();renderProg();renderFases();renderTrilhas();renderConcursos()}
 
   /* ---------- abas ---------- */
   const tabs=[...document.querySelectorAll('.tab')];
-  const VIEWS=['hoje','progresso','fases','trilhas','metodo'];
+  const VIEWS=['hoje','progresso','fases','trilhas','concursos','metodo'];
   function show(v){
     if(!VIEWS.includes(v)) v='hoje';
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'));
@@ -680,6 +746,318 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   }
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
   document.getElementById('goprog').onclick=()=>{pcur=new Date(cur);renderProg();show('progresso');window.scrollTo({top:0,behavior:'smooth'})};
+
+  /* ---------- vários concursos: gerador de cronograma ---------- */
+  const CORES=['var(--rose)','var(--lilac)','var(--mint)','var(--sky)','var(--butter)','var(--peach)'];
+  const DIAS_CURTOS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const novoId=p=>p+Math.random().toString(36).slice(2,8);
+  const corta=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+
+  /* Receita: muda só a data da prova e as fases 1 a 4 esticam ou encolhem na mesma proporção */
+  function rfbPhases(prova){
+    const base=RFB_PHASES.map(p=>Object.assign({},p));
+    if(!prova||prova===RFB_EXAM) return base;
+    const s0=parse('2026-11-30'), total=Math.max(4,Math.round((parse(prova)-s0)/864e5)+1);
+    const orig=[28,35,28,35], soma=126; let d=new Date(s0), acc=0;
+    for(let i=1;i<=4;i++){
+      const len=i<4?Math.max(1,Math.round(orig[i-1]*total/soma)):Math.max(1,total-acc);
+      acc+=len; base[i].start=iso(d); d.setDate(d.getDate()+len-1); base[i].end=iso(d); d.setDate(d.getDate()+1); base[i].weeks=Math.ceil(len/7);
+    }
+    return base;
+  }
+
+  /* Concurso novo: matérias com peso e assuntos + ritmo + data da prova → fases e blocos do dia */
+  function gerarPlano(c){
+    const disc=(c.disciplinas||[]).filter(x=>x&&String(x.nome||'').trim()).map((x,i)=>({k:x.id,n:String(x.nome).trim(),c:CORES[i%CORES.length],peso:Math.min(5,Math.max(1,Number(x.peso)||3)),assuntos:(x.assuntos||[]).map(a=>String(a).trim()).filter(Boolean)}));
+    const dias=new Set((c.dias&&c.dias.length)?c.dias.map(Number):[1,2,3,4,5,6]);
+    const ini=c.inicio||todayS, fim=c.prova;
+    const todos=[]; if(fim&&ini<fim) for(let d=parse(ini); iso(d)<fim; d.setDate(d.getDate()+1)) todos.push(new Date(d));
+    const estudo=todos.filter(d=>dias.has(d.getDay()));
+    const N=estudo.length;
+    const bpd=Math.max(1,Math.min(6,Math.round((Number(c.horas)||6)/2)));
+    const temQ=bpd>=3, cont=bpd-(temQ?1:0);
+    const nB=Math.round(N*0.4), nA=Math.round(N*0.35);
+    const faseDe=i=>i<nB?0:(i<nB+nA?1:2);
+    const acc=disc.map(()=>0), tot=disc.reduce((a,x)=>a+x.peso,0);
+    function escolhe(usadas){
+      disc.forEach((x,i)=>{acc[i]+=x.peso});
+      let cands=disc.map((x,i)=>i).filter(i=>!usadas.has(i)); if(!cands.length) cands=disc.map((x,i)=>i);
+      const b=cands.reduce((m,i)=>acc[i]>acc[m]?i:m,cands[0]); acc[b]-=tot; return b;
+    }
+    const agenda={};
+    estudo.forEach((d,i)=>{const f=faseDe(i),us=new Set(),raw=[];for(let j=0;j<cont&&disc.length;j++){const di=escolhe(us);us.add(di);raw.push(di)}agenda[iso(d)]={f,raw}});
+    const nCont=disc.map(()=>0); Object.values(agenda).forEach(a=>{if(a.f<2)a.raw.forEach(di=>nCont[di]++)});
+    const visto=disc.map(()=>0), porFase=[0,1,2].map(()=>disc.map(()=>0));
+    const BQ={t:'Questões + revisão + caderno de erros',d:'Questões do que estudou hoje. Revisão 24h, 7 dias e 30 dias.',a:'rev',ks:[]};
+    const sched={};
+    Object.keys(agenda).forEach(s=>{
+      const a=agenda[s];
+      const out=a.raw.map(di=>{
+        const x=disc[di]; porFase[a.f][di]++;
+        if(a.f<2){
+          const T=x.assuntos.length,n=nCont[di],i=visto[di]++;
+          let d='Siga a próxima aula do curso desta matéria.';
+          if(T){const ini=Math.floor(i*T/n),fimA=Math.max(ini+1,Math.floor((i+1)*T/n));d=(fimA-ini>1?'Assuntos: ':'Assunto: ')+x.assuntos.slice(ini,fimA).join('; ')}
+          return {t:x.n,d:corta(d,220),c:x.c,ks:[x.k]};
+        }
+        return {t:x.n+' · questões',d:'Questões da banca e revisão dos seus resumos e do caderno de erros.',c:x.c,ks:[x.k]};
+      });
+      if(temQ) out.push(BQ);
+      sched[s]=out;
+    });
+    if(c.revDomingo&&!dias.has(0)) todos.filter(d=>d.getDay()===0).forEach(d=>{sched[iso(d)]=[{t:'Revisão da semana',d:'Releia os resumos e o caderno de erros da semana.',a:'rev',ks:[]},{t:'Questões misturadas',d:'Uma rodada de questões de todas as matérias da semana.',a:'rev',ks:[]}]});
+    const PH=[{id:0,name:'Base',goal:'Primeira passada por todas as matérias, na ordem do edital: teoria e questões fáceis.'},{id:1,name:'Aprofundamento',goal:'Termina os assuntos do edital e aumenta o volume de questões da banca.'},{id:2,name:'Reta final',goal:'Só questões, revisão e simulados. Nada de teoria nova.'}];
+    const inicios=[ini,estudo[nB]?iso(estudo[nB]):null,estudo[nB+nA]?iso(estudo[nB+nA]):null];
+    const phases=[];
+    PH.forEach((p,i)=>{
+      if(!inicios[i]||(i>0&&inicios[i]===inicios[i-1])) return;
+      const prox=inicios.slice(i+1).find(Boolean);
+      const e=prox?(()=>{const d=parse(prox);d.setDate(d.getDate()-1);return iso(d)})():(fim?(()=>{const d=parse(fim);d.setDate(d.getDate()-1);return iso(d)})():ini);
+      const len=Math.round((parse(e)-parse(inicios[i]))/864e5)+1;
+      phases.push(Object.assign({},p,{custom:true,start:inicios[i],end:e<inicios[i]?inicios[i]:e,weeks:Math.max(1,Math.ceil(len/7)),cont:disc.map((x,di)=>({n:x.n,c:x.c,b:porFase[i][di]}))}));
+    });
+    if(!phases.length) phases.push({id:0,name:'Base',goal:PH[0].goal,custom:true,start:ini,end:ini,weeks:1,cont:[]});
+    const faseDoDia=s=>{let f=phases[0];for(const p of phases) if(s>=p.start) f=p;return f};
+    return {
+      phases, N, bpd,
+      disc:disc.map(x=>({k:x.k,n:x.n,c:x.c})),
+      trails:disc.map(x=>({k:x.k,name:x.n,c:x.c,note:'Na ordem do edital. Marque cada assunto quando fechar teoria e questões.',items:x.assuntos.length?x.assuntos:['Siga as aulas do curso desta matéria']})),
+      blocksFor:d=>{const s=iso(d);return {p:faseDoDia(s),out:sched[s]||[],hint:''}}
+    };
+  }
+
+  function activatePlan(){
+    const c=concAtivo();
+    if(!c){
+      if(cfg().ativo!=='rfb') cfg().ativo='rfb';
+      EXAM=cfg().rfbProva||RFB_EXAM; START=RFB_START; PHASES=rfbPhases(cfg().rfbProva); DISC=RFB_DISC; TRAILS=RFB_TRAILS; blocksFor=rfbBlocksFor;
+    } else {
+      const g=gerarPlano(c);
+      EXAM=c.prova; START=c.inicio||todayS; PHASES=g.phases; DISC=g.disc; TRAILS=g.trails; blocksFor=g.blocksFor;
+    }
+    computePlan();
+    openFase=new Set([phaseOf(todayS).id]);
+    openTrail=new Set([TRAILS[0]&&TRAILS[0].k]);
+  }
+
+  function renderHeader(){
+    const c=concAtivo(), dd=Math.max(0,Math.round((parse(EXAM)-now)/864e5));
+    document.getElementById('ptitulo').textContent=c?'Rumo ao '+(c.cargo?c.cargo+' · ':'')+c.nome:'Rumo ao Analista-Tributário da Receita';
+    let h='<span class="pill"><b>'+dd+'</b> dias até a prova ('+fmt(EXAM)+'/'+EXAM.slice(0,4)+')</span>';
+    if(!c) h+='<span class="pill">Edital previsto: dezembro/2026</span>'; else if(c.banca) h+='<span class="pill">Banca: '+esc(c.banca)+'</span>';
+    const ops=['<option value="rfb">Receita Federal</option>'].concat(cfg().concursos.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>')).join('');
+    h+='<label class="pill selpill"><span>Concurso:</span><select id="concsel" aria-label="Trocar de concurso">'+ops+'</select></label>';
+    const el=document.getElementById('count'); el.innerHTML=h;
+    el.querySelector('#concsel').value=c?c.id:'rfb';
+    el.querySelector('#concsel').onchange=e=>abrirConcurso(e.target.value);
+  }
+  function abrirConcurso(id){ cfg().ativo=id; changed(); activatePlan(); cur=new Date(now); pcur=new Date(now); renderAll(); }
+
+  function faseCustom(p){
+    const el=document.createElement('details'); el.className='card phase'; el.open=openFase.has(p.id);
+    el.addEventListener('toggle',()=>{el.open?openFase.add(p.id):openFase.delete(p.id)});
+    el.style.setProperty('--c',['var(--rose)','var(--lilac)','var(--sky)'][p.id]||'var(--rose)');
+    const rows=p.cont.filter(r=>r.b).map(r=>'<tr><td><span class="dot" style="background:'+r.c+'"></span>'+esc(r.n)+'</td><td>'+r.b+(r.b===1?' bloco':' blocos')+'</td></tr>').join('')||'<tr><td colspan="2">Sem blocos nesta fase.</td></tr>';
+    let weeks='<div class="eyebrow">Semanas concluídas</div><div class="weeks">';
+    const st=parse(p.start);
+    for(let i=0;i<p.weeks;i++){
+      const a=new Date(st); a.setDate(a.getDate()+i*7); const b=new Date(a); b.setDate(b.getDate()+6);
+      const k='w:'+p.id+':'+i, on=kvGet(k,false);
+      weeks+='<label class="wk'+(now>=a&&now<=b?' now':'')+'"><input type="checkbox" id="'+k.replace(/:/g,'-')+'" data-k="'+k+'"'+(on?' checked':'')+'>'+fmt(iso(a))+'–'+fmt(iso(b))+'</label>';
+    }
+    weeks+='</div>';
+    el.innerHTML='<summary><div><div class="eyebrow">'+fmt(p.start)+' a '+fmt(p.end)+' · '+p.weeks+(p.weeks===1?' semana':' semanas')+'</div><h2>'+esc(p.name)+'</h2></div></summary>'+
+      '<p class="muted" style="margin:0">'+esc(p.goal)+'</p>'+
+      '<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Matéria</th><th>Nesta fase</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+weeks;
+    return el;
+  }
+
+  /* ---------- leitura do edital (grátis, no próprio aparelho) ---------- */
+  const semAcento=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  function tituloBonito(n){
+    const minus=['de','da','do','das','dos','e','em','a','o','na','no','para','sobre','com'];
+    return n.toLowerCase().split(' ').filter(Boolean).map((w,i)=>i&&minus.includes(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace(/\b(Ii|Iii|Iv|Vi|Lc|Ec|Cf|Ctn)\b/g,m=>m.toUpperCase());
+  }
+  function ehTitulo(t){
+    const letras=t.replace(/[^A-Za-zÀ-ÿ]/g,'');
+    if(letras.length<4||t.length>90) return false;
+    return letras.replace(/[^A-ZÀ-Þ]/g,'').length/letras.length>0.85;
+  }
+  function dividirAssuntos(txt){
+    txt=txt.replace(/\s+/g,' ').trim(); if(!txt) return [];
+    let partes=txt.split(/\s(?=\d{1,2}\s*[.)\-–]?\s+[A-Za-zÀ-ÿ])/);
+    if(partes.length<2) partes=txt.split(/;\s+|\.\s+(?=[A-ZÀ-Þ])/);
+    return partes.map(p=>p.replace(/^\d{1,2}\s*[.)\-–]?\s*/,'').replace(/[.;,\s]+$/,'').trim()).filter(p=>p.length>2).map(p=>corta(p,220));
+  }
+  function lerEdital(texto){
+    let t=String(texto||'').replace(/\r/g,'');
+    const U=semAcento(t).toUpperCase();
+    let ini=-1;
+    ['CONTEUDO PROGRAMATICO','CONTEUDOS PROGRAMATICOS','OBJETOS DE AVALIACAO','OBJETO DE AVALIACAO','CONHECIMENTOS BASICOS','CONHECIMENTOS GERAIS'].forEach(m=>{const i=U.indexOf(m);if(i>=0&&(ini<0||i<ini))ini=i});
+    if(ini>0) t=t.slice(ini);
+    const PULAR=/^(ANEXO|CONTEUDO|CONTEUDOS|OBJETOS?|CONHECIMENTOS|CARGO|CARGOS|NIVEL|PARTE|MODULO|BLOCO|EIXO|PAGINA|EDITAL|AREA|ESPECIALIDADE|PERFIL|TODOS)\b/;
+    const linhas=t.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const achadas=[]; let atual=null;
+    for(const l of linhas){
+      const m=l.match(/^([A-ZÀ-Þ][A-ZÀ-Þ0-9 ,\-–()\/ºª.]{3,85}?)\s*:\s*(.*)$/);
+      if(m&&ehTitulo(m[1])){
+        const nome=m[1].trim();
+        if(PULAR.test(semAcento(nome).toUpperCase())){atual=null;continue}
+        atual={nome:tituloBonito(nome),txt:m[2]||''}; achadas.push(atual); continue;
+      }
+      if(ehTitulo(l)&&!/^\d/.test(l)){
+        const nome=l.replace(/[:.\s]+$/,'').trim();
+        if(PULAR.test(semAcento(nome).toUpperCase())){atual=null;continue}
+        atual={nome:tituloBonito(nome),txt:''}; achadas.push(atual); continue;
+      }
+      if(atual) atual.txt+=' '+l;
+    }
+    const porNome=new Map();
+    achadas.forEach(a=>{const as=dividirAssuntos(a.txt);if(!as.length)return;const k=semAcento(a.nome).toLowerCase();if(porNome.has(k))porNome.get(k).assuntos.push(...as);else porNome.set(k,{nome:a.nome,assuntos:as})});
+    return [...porNome.values()].map(x=>({id:novoId('d'),nome:x.nome,peso:3,assuntos:x.assuntos}));
+  }
+  let pdfjsPromise=null;
+  function carregaPdfJs(){
+    if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if(!pdfjsPromise) pdfjsPromise=new Promise((ok,erro)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};sc.onerror=()=>{pdfjsPromise=null;erro(new Error('pdfjs'))};document.head.appendChild(sc)});
+    return pdfjsPromise;
+  }
+  async function textoDoPdf(arq,progresso){
+    const lib=await carregaPdfJs();
+    const doc=await lib.getDocument({data:await arq.arrayBuffer()}).promise;
+    const linhas=[];
+    for(let i=1;i<=doc.numPages;i++){
+      progresso&&progresso(i,doc.numPages);
+      const tc=await (await doc.getPage(i)).getTextContent();
+      let linha='',ultY=null;
+      for(const it of tc.items){
+        const y=Math.round(it.transform[5]);
+        if(ultY!==null&&Math.abs(y-ultY)>2){linhas.push(linha);linha=''}
+        linha+=it.str; ultY=y;
+        if(it.hasEOL){linhas.push(linha);linha='';ultY=null}
+      }
+      if(linha) linhas.push(linha);
+    }
+    return linhas.join('\n');
+  }
+
+  /* ---------- aba Concursos ---------- */
+  let ed=null, edArmado=false;
+  const vc=document.getElementById('v-concursos');
+  function renderConcursos(){
+    const lista=document.getElementById('clista'), at=cfg().ativo;
+    const ddAte=s=>Math.max(0,Math.round((parse(s)-now)/864e5));
+    const rfbProva=cfg().rfbProva||RFB_EXAM;
+    let h='<div class="disc'+(at==='rfb'?' on':'')+'" style="--c:var(--rose)"><div class="dtop"><div class="dname">Receita Federal · Analista-Tributário</div>'+(at==='rfb'?'<span class="chip ok">aberto</span>':'<button class="btn" type="button" data-abrir="rfb">Abrir</button>')+'</div>'+
+      '<div class="dmeta"><span>Cronograma montado à mão · prova em '+fmt(rfbProva)+'/'+rfbProva.slice(0,4)+' ('+ddAte(rfbProva)+' dias)</span></div>'+
+      '<div class="rowend" style="justify-content:flex-start"><label class="field" style="flex:1;min-width:180px"><span>Data da prova</span><input type="date" id="rfbprova" value="'+rfbProva+'" min="2027-01-15"></label><button class="btn soft" type="button" id="rfbsalvar" style="align-self:end">Salvar data</button></div>'+
+      '<span class="muted" style="font-size:13px">Ao mudar a data, as fases 1 a 4 esticam ou encolhem na mesma proporção.</span></div>';
+    cfg().concursos.forEach((c,i)=>{
+      const g=gerarPlano(c);
+      h+='<div class="disc'+(at===c.id?' on':'')+'" style="--c:'+CORES[(i+1)%CORES.length]+'"><div class="dtop"><div class="dname">'+esc(c.nome)+(c.cargo?' · '+esc(c.cargo):'')+'</div><div class="rowend" style="gap:6px">'+(at===c.id?'<span class="chip ok">aberto</span>':'<button class="btn" type="button" data-abrir="'+esc(c.id)+'">Abrir</button>')+'<button class="btn" type="button" data-editar="'+esc(c.id)+'">Editar</button></div></div>'+
+        '<div class="dmeta"><span>Prova em '+fmt(c.prova)+'/'+c.prova.slice(0,4)+' ('+ddAte(c.prova)+' dias) · '+(c.disciplinas||[]).length+' matérias · '+(c.horas||6)+'h por dia · '+g.N+' dias de estudo</span></div></div>';
+    });
+    lista.innerHTML=h;
+    lista.querySelectorAll('[data-abrir]').forEach(b=>b.onclick=()=>{abrirConcurso(b.dataset.abrir);show('hoje');window.scrollTo({top:0,behavior:'smooth'})});
+    lista.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>editar(b.dataset.editar));
+    const rs=document.getElementById('rfbsalvar');
+    rs.onclick=()=>{const v=document.getElementById('rfbprova').value;if(!v||v<'2027-01-15'){rs.textContent='Escolha uma data a partir de 15/01/2027';return}cfg().rfbProva=v===RFB_EXAM?null:v;changed();activatePlan();renderAll()};
+  }
+  function editar(id){
+    const c=id?cfg().concursos.find(x=>x.id===id):null;
+    ed=c?JSON.parse(JSON.stringify(c)):{id:null,nome:'',cargo:'',banca:'',prova:'',inicio:todayS,horas:6,dias:[1,2,3,4,5,6],revDomingo:true,disciplinas:[]};
+    edArmado=false;
+    document.getElementById('ced').hidden=false;
+    document.getElementById('cedtitulo').textContent=c?'Editar '+c.nome:'Novo concurso';
+    document.getElementById('cexcluir').hidden=!c;
+    document.getElementById('cexcluir').textContent='Excluir concurso';
+    ['nome','cargo','banca','prova','inicio'].forEach(k=>document.getElementById('c'+k).value=ed[k]||'');
+    document.getElementById('choras').value=String(ed.horas||6);
+    document.getElementById('crev').checked=!!ed.revDomingo;
+    document.getElementById('cmsg').textContent=''; document.getElementById('cedmsg').textContent='';
+    renderDiasSemana(); renderMaterias(); previa();
+    document.getElementById('ced').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function renderDiasSemana(){
+    const box=document.getElementById('cdias');
+    box.innerHTML=[1,2,3,4,5,6,0].map(w=>'<label class="wk"><input type="checkbox" data-dia="'+w+'"'+(ed.dias.includes(w)?' checked':'')+'>'+DIAS_CURTOS[w]+'</label>').join('');
+    box.querySelectorAll('[data-dia]').forEach(i=>i.onchange=()=>{const w=Number(i.dataset.dia);ed.dias=i.checked?[...new Set([...ed.dias,w])]:ed.dias.filter(x=>x!==w);previa()});
+  }
+  function renderMaterias(){
+    const box=document.getElementById('cmaterias');
+    if(!ed.disciplinas.length){box.innerHTML='<p class="muted" style="margin:0">Nenhuma matéria ainda. Leia o edital acima ou adicione à mão.</p>';previa();return}
+    box.innerHTML=ed.disciplinas.map((d,i)=>'<div class="mat" style="--c:'+CORES[i%CORES.length]+'" data-i="'+i+'">'+
+      '<div class="rowend"><input class="minput" data-f="nome" value="'+esc(d.nome)+'" placeholder="Nome da matéria" aria-label="Nome da matéria">'+
+      '<select data-f="peso" aria-label="Peso da matéria">'+[1,2,3,4,5].map(p=>'<option value="'+p+'"'+(Number(d.peso)===p?' selected':'')+'>Peso '+p+(p===1?' · cai pouco':p===5?' · cai muito':'')+'</option>').join('')+'</select>'+
+      '<button class="btn" type="button" data-rm="'+i+'" aria-label="Remover matéria">Remover</button></div>'+
+      '<textarea data-f="assuntos" rows="3" placeholder="Assuntos, um por linha, na ordem do edital">'+esc((d.assuntos||[]).join('\n'))+'</textarea>'+
+      '<span class="muted" style="font-size:12px">'+(d.assuntos||[]).length+' assuntos</span></div>').join('');
+    box.querySelectorAll('.mat').forEach(m=>{
+      const d=ed.disciplinas[Number(m.dataset.i)];
+      m.querySelector('[data-f="nome"]').oninput=e=>{d.nome=e.target.value;previa()};
+      m.querySelector('[data-f="peso"]').onchange=e=>{d.peso=Number(e.target.value);previa()};
+      m.querySelector('[data-f="assuntos"]').oninput=e=>{d.assuntos=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);m.querySelector('span.muted').textContent=d.assuntos.length+' assuntos';previa()};
+    });
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ed.disciplinas.splice(Number(b.dataset.rm),1);renderMaterias()});
+    previa();
+  }
+  function lerCampos(){
+    ['nome','cargo','banca','prova','inicio'].forEach(k=>ed[k]=document.getElementById('c'+k).value.trim());
+    ed.horas=Number(document.getElementById('choras').value)||6; ed.revDomingo=document.getElementById('crev').checked;
+  }
+  function previa(){
+    lerCampos();
+    const el=document.getElementById('cprev');
+    if(!ed.prova||!ed.inicio||ed.prova<=ed.inicio){el.textContent='Escolha a data da prova (depois do início) para ver a prévia.';return}
+    const g=gerarPlano(ed), bpd=g.bpd, cont=bpd-(bpd>=3?1:0);
+    const mats=ed.disciplinas.filter(d=>String(d.nome||'').trim()).length;
+    el.textContent=g.N+' dias de estudo até a prova · '+bpd+(bpd===1?' bloco':' blocos')+' de 2h por dia ('+cont+' de matéria'+(bpd>=3?' + 1 de questões':'')+') · '+mats+(mats===1?' matéria':' matérias')+'. Fases: '+g.phases.map(p=>p.name+' até '+fmt(p.end)).join(', ')+'.';
+  }
+  async function aplicarLeitura(texto){
+    const msg=document.getElementById('cmsg');
+    const achou=lerEdital(texto);
+    if(!achou.length){msg.textContent='Não consegui achar as matérias nesse edital. Tente colar só o trecho do conteúdo programático, ou adicione as matérias à mão.';return}
+    ed.disciplinas=achou;
+    const nA=achou.reduce((a,d)=>a+d.assuntos.length,0);
+    msg.textContent='Encontrei '+achou.length+' matérias e '+nA+' assuntos. Confira abaixo: corrija nomes, apague o que não for matéria e ajuste os pesos.';
+    renderMaterias();
+  }
+  document.getElementById('cnovo').onclick=()=>editar(null);
+  document.getElementById('ccancelar').onclick=()=>{document.getElementById('ced').hidden=true;ed=null};
+  ['nome','cargo','banca','prova','inicio'].forEach(k=>document.getElementById('c'+k).addEventListener('input',previa));
+  document.getElementById('choras').onchange=previa; document.getElementById('crev').onchange=previa;
+  document.getElementById('caddmat').onclick=()=>{ed.disciplinas.push({id:novoId('d'),nome:'',peso:3,assuntos:[]});renderMaterias();const ins=document.querySelectorAll('#cmaterias .minput');ins[ins.length-1]&&ins[ins.length-1].focus()};
+  document.getElementById('cpdfbtn').onclick=async()=>{
+    const arq=document.getElementById('cpdf').files[0], msg=document.getElementById('cmsg');
+    if(!arq){msg.textContent='Escolha o PDF do edital primeiro.';return}
+    msg.textContent='Abrindo o PDF…';
+    try{
+      const txt=await textoDoPdf(arq,(i,n)=>{msg.textContent='Lendo página '+i+' de '+n+'…'});
+      if(txt.replace(/\s/g,'').length<200){msg.textContent='Esse PDF parece ser uma imagem escaneada, sem texto para ler. Copie o conteúdo programático de outra versão do edital e cole no campo abaixo.';return}
+      aplicarLeitura(txt);
+    }catch(e){msg.textContent='Não consegui abrir esse PDF. Confira a internet e tente de novo, ou cole o texto do conteúdo programático no campo abaixo.'}
+  };
+  document.getElementById('ctxtbtn').onclick=()=>{const t=document.getElementById('ctexto').value;if(!t.trim()){document.getElementById('cmsg').textContent='Cole o texto do edital no campo primeiro.';return}aplicarLeitura(t)};
+  document.getElementById('csalvar').onclick=()=>{
+    lerCampos(); const msg=document.getElementById('cedmsg');
+    ed.disciplinas=ed.disciplinas.filter(d=>String(d.nome||'').trim()).map(d=>Object.assign(d,{nome:d.nome.trim(),id:d.id||novoId('d')}));
+    if(!ed.nome){msg.textContent='Dê um nome ao concurso.';return}
+    if(!ed.prova||ed.prova<=ed.inicio){msg.textContent='A data da prova precisa ser depois da data de início.';return}
+    if(!ed.dias.length){msg.textContent='Escolha pelo menos um dia de estudo na semana.';return}
+    if(!ed.disciplinas.length){msg.textContent='Adicione pelo menos uma matéria.';return}
+    const lista=cfg().concursos;
+    if(ed.id){const i=lista.findIndex(x=>x.id===ed.id);if(i>=0)lista[i]=ed;else lista.push(ed)}else{ed.id=novoId('c');lista.push(ed)}
+    cfg().ativo=ed.id; changed(); activatePlan();
+    document.getElementById('ced').hidden=true; ed=null;
+    cur=new Date(now); pcur=new Date(now); renderAll(); show('hoje'); window.scrollTo({top:0,behavior:'smooth'});
+  };
+  document.getElementById('cexcluir').onclick=()=>{
+    const b=document.getElementById('cexcluir');
+    if(!edArmado){edArmado=true;b.textContent='Toque de novo para excluir de vez';return}
+    const id=ed.id; cfg().concursos=cfg().concursos.filter(x=>x.id!==id); if(S.extra) delete S.extra[id];
+    if(cfg().ativo===id) cfg().ativo='rfb';
+    changed(); activatePlan(); document.getElementById('ced').hidden=true; ed=null; renderAll();
+  };
 
   /* ---------- backup ---------- */
   const bkmsg=document.getElementById('bkmsg'), bktext=document.getElementById('bktext'), bkrestore=document.getElementById('bkrestore');
@@ -697,7 +1075,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     if(i<0||!obj||obj.app!=='isa-rfb'||!obj.data||typeof obj.data.log!=='object'||typeof obj.data.kv!=='object'){bkmsg.textContent='Não reconheci esse backup. Cole a mensagem inteira, do jeito que foi copiada.';armed=false;bkrestore.textContent='Restaurar';return}
     if(!armed){armed=true;bkrestore.textContent='Toque de novo para substituir as marcações atuais';return}
     armed=false;bkrestore.textContent='Restaurar';
-    S={log:obj.data.log,kv:obj.data.kv};changed();renderAll();bktext.value='';bkmsg.textContent='Backup restaurado!';
+    S={log:obj.data.log,kv:obj.data.kv,extra:obj.data.extra||{},cfg:obj.data.cfg||null};changed();activatePlan();renderAll();bktext.value='';bkmsg.textContent='Backup restaurado!';
   };
 
   /* ---------- salvar na conta (servidor próprio + Turso) ---------- */
@@ -708,11 +1086,11 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     return r.json();
   }
   function applyRemote(remote,merge){
-    const R={log:(remote&&remote.log)||{},kv:(remote&&remote.kv)||{}};
+    const R={log:(remote&&remote.log)||{},kv:(remote&&remote.kv)||{},extra:(remote&&remote.extra)||{},cfg:(remote&&remote.cfg)||null};
     const next=merge?mergeStates(S,R):R;
     const changedNow=JSON.stringify(next)!==JSON.stringify(S);
     S=next; saveLocal();
-    if(changedNow) renderAll();
+    if(changedNow){activatePlan();renderAll();}
     return JSON.stringify(next)!==JSON.stringify(R);
   }
   async function actraStart(){
@@ -760,6 +1138,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   document.addEventListener('visibilitychange',actraPuxar);
   window.addEventListener('online',()=>{if(ref&&ui.get('estudos-pendente',false)) flush()});
 
+  activatePlan();
   renderAll();
   show(ui.get('tab','hoje'));
   actraStart();
