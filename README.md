@@ -1,16 +1,10 @@
-# Amélie
+# Amélie · Isa na Receita
 
-Sistema para monitoramento de aproveitamento estudantil.
+Cronograma de estudos para o concurso de Analista-Tributário da Receita Federal: checklist do dia, progresso por disciplina, fases, trilhas e método.
 
-- Vários cadernos (um por objetivo), disciplinas com peso, domínio e tópicos
-- Registro de sessões de estudo, questões e acertos
-- Painel com meta semanal, conteúdo coberto, taxa de acerto e sequência de dias
-- Sugestão do que estudar agora e revisão espaçada (1, 7 e 30 dias)
-- Cronograma semanal automático
-- Backup: exportar e restaurar os dados em JSON
+É uma página única (`index.html`), sem build e sem dependências. As marcações ficam no navegador (localStorage); use o botão **Copiar backup** na aba Progresso de vez em quando.
 
-É uma página única (`index.html`), sem build e sem dependências. Os dados ficam no navegador (localStorage).
-Aberta pelo Claude (claude.ai), ganha sincronização na conta e a mentora com IA.
+A versão anterior da Amélie continua em `amelie-antiga.html`.
 
 ## Publicar no GitHub Pages
 
