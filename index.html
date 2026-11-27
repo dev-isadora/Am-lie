@@ -140,6 +140,7 @@ details[open].card>summary::after{content:"–"}
 
 ul.clean{margin:0;padding-left:20px;display:grid;gap:6px}
 .note{font-size:14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--butter) 18%,var(--surface));border:1.5px solid color-mix(in srgb,var(--butter) 40%,transparent)}
+#nvfrase{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);resize:vertical}
 @media (max-width:420px){.tab{font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -219,6 +220,16 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
       <div class="legend"><span>Toque no + a cada bloco (cerca de 2h) que estudar.</span><span><b></b> = onde você deveria estar hoje, pelo cronograma</span></div>
     </div>
     <div class="discs" id="discs"></div>
+    <div class="card" id="nuvem" hidden>
+      <div><h2>Salvar na nuvem</h2><div class="tcount" id="nvsub"></div></div>
+      <p class="muted" style="margin:0" id="nvtext"></p>
+      <div id="nvform" class="rowend" style="justify-content:flex-start">
+        <input id="nvfrase" type="password" autocomplete="current-password" placeholder="Sua frase secreta (mínimo 8 letras)" style="flex:1;min-width:0">
+        <button class="btn soft" type="button" id="nvbtn">Conectar</button>
+      </div>
+      <div id="nvon" hidden><button class="btn" type="button" id="nvoff">Desconectar este aparelho</button></div>
+      <span class="muted" id="nvmsg" style="font-size:14px"></span>
+    </div>
     <details class="card" id="backup">
       <summary><div><h2>Backup das marcações</h2><div class="tcount">Guarde uma cópia de vez em quando</div></div></summary>
       <p class="muted" style="margin:0">Toque em Copiar backup e cole a mensagem no seu WhatsApp. Se o navegador apagar suas marcações, cole o backup aqui embaixo e toque em Restaurar.</p>
@@ -299,14 +310,14 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   function kvSet(k,v){S.kv[k]=v;changed()}
   function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
   let ref=null,dirty=false,timer=null,writing=Promise.resolve(),merged=false;
-  function changed(){saveLocal();dirty=true;if(ref){clearTimeout(timer);timer=setTimeout(flush,700)}}
+  function changed(){saveLocal();dirty=true;ui.set('amelie-pendente',true);if(ref){clearTimeout(timer);timer=setTimeout(flush,700)}}
   function flush(){
     if(!ref) return;
     const body={log:S.log,kv:S.kv,v:1};
     dirty=false;
-    writing=writing.then(()=>ref.set(body)).then(()=>setStatus('cloud')).catch(()=>setStatus('offline'));
+    writing=writing.then(()=>ref.set(body)).then(()=>{ui.set('amelie-pendente',false);setStatus('cloud')}).catch(()=>setStatus('offline'));
   }
-  const SYNC_TXT={cloud:'Salvo na sua conta: igual no tablet e no celular',loading:'Conectando à sua conta…',local:'Salvo neste aparelho · faça backup de vez em quando',offline:'Sem conexão com a sua conta agora. Marcações guardadas neste aparelho.'};
+  const SYNC_TXT={cloud:'Salvo na nuvem: igual em todos os aparelhos',loading:'Conectando à sua conta…',local:'Salvo neste aparelho · faça backup de vez em quando',offline:'Sem internet agora. Guardado neste aparelho; envio para a nuvem quando voltar.'};
   function setStatus(s){const el=document.getElementById('sync');el.dataset.s=s;el.querySelector('span').textContent=SYNC_TXT[s]}
   function mergeStates(local,remote){
     const out={log:JSON.parse(JSON.stringify(remote.log||{})),kv:Object.assign({},local.kv,remote.kv||{})};
@@ -672,9 +683,81 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     S={log:obj.data.log,kv:obj.data.kv};changed();renderAll();bktext.value='';bkmsg.textContent='Backup restaurado!';
   };
 
+  /* ---------- nuvem (Supabase) ---------- */
+  // Preencha com os dados do seu projeto no Supabase (Settings → API).
+  const SUPA_URL='';
+  const SUPA_KEY='';
+  const NV_KEY='amelie-chave';
+  const nv=id=>document.getElementById(id);
+  async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  async function rpc(fn,body){
+    const r=await fetch(SUPA_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const tx=await r.text(); return tx?JSON.parse(tx):null;
+  }
+  function nvView(on){
+    nv('nvform').hidden=on; nv('nvon').hidden=!on;
+    nv('nvsub').textContent=on?'Ligado neste aparelho':'Desligado neste aparelho';
+    nv('nvtext').textContent=on
+      ?'Suas marcações vão para a nuvem sozinhas. Em outro aparelho, abra a Amélie e use a mesma frase secreta.'
+      :'Digite sua frase secreta para ver as mesmas marcações no tablet, no celular e no PC. Use sempre a mesma frase em todos os aparelhos e não conte para ninguém.';
+  }
+  function applyRemote(remote,merge){
+    const R={log:(remote&&remote.log)||{},kv:(remote&&remote.kv)||{}};
+    const next=merge?mergeStates(S,R):R;
+    const changedNow=JSON.stringify(next)!==JSON.stringify(S);
+    S=next; saveLocal();
+    if(changedNow) renderAll();
+    return JSON.stringify(next)!==JSON.stringify(R);
+  }
+  async function nvLigar(chave,primeiraVez){
+    setStatus('loading');
+    try{
+      const remote=await rpc('amelie_carregar',{p_chave:chave});
+      ref={set:b=>rpc('amelie_salvar',{p_chave:chave,p_dados:b})};
+      ui.set(NV_KEY,chave);
+      const pendente=ui.get('amelie-pendente',false);
+      if(!remote){ flush(); }
+      else if(primeiraVez){ if(applyRemote(remote,true)) flush(); else {ui.set('amelie-pendente',false);setStatus('cloud')} }
+      else if(pendente){ flush(); }
+      else { applyRemote(remote,false); setStatus('cloud'); }
+      nvView(true); nv('nvmsg').textContent='';
+      return true;
+    }catch(e){
+      setStatus('offline');
+      nv('nvmsg').textContent='Não consegui falar com a nuvem agora. Confira a internet e tente de novo.';
+      return false;
+    }
+  }
+  async function nvPuxar(){
+    const chave=ui.get(NV_KEY,null);
+    if(!chave||!ref||dirty) return;
+    if(ui.get('amelie-pendente',false)){flush();return}
+    try{const remote=await rpc('amelie_carregar',{p_chave:chave}); if(remote&&!dirty){applyRemote(remote,false);setStatus('cloud')}}catch(e){setStatus('offline')}
+  }
+  function nuvemStart(){
+    if(!SUPA_URL||!SUPA_KEY) return;
+    nv('nuvem').hidden=false;
+    const chave=ui.get(NV_KEY,null);
+    nvView(!!chave);
+    if(chave) nvLigar(chave,false);
+    nv('nvbtn').onclick=async()=>{
+      const f=nv('nvfrase').value.trim();
+      if(f.length<8){nv('nvmsg').textContent='A frase precisa ter pelo menos 8 letras.';return}
+      nv('nvbtn').disabled=true;
+      const ok=await nvLigar(await sha('amelie-rfb:'+f),true);
+      nv('nvbtn').disabled=false;
+      if(ok){nv('nvfrase').value='';nv('nvmsg').textContent='Conectado!'}
+    };
+    nv('nvoff').onclick=()=>{ui.set(NV_KEY,null);try{localStorage.removeItem(NV_KEY)}catch(e){};ref=null;nvView(false);setStatus('local');nv('nvmsg').textContent='Desconectado. As marcações continuam neste aparelho.'};
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible') nvPuxar()});
+    window.addEventListener('online',()=>{if(ref&&ui.get('amelie-pendente',false)) flush()});
+  }
+
   renderAll();
   show(ui.get('tab','hoje'));
   connect();
+  nuvemStart();
 })();
 </script>
 
