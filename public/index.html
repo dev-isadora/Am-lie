@@ -468,9 +468,9 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
      days:{
       1:[{t:'Contabilidade Geral',d:'Estoques, imobilizado, intangível, provisões (trilha).',a:'cont'},{t:'Legislação Tributária Federal',d:'IRPF, IRPJ/CSLL, IPI, PIS/Cofins, IOF (trilha).',a:'trib'},{t:'Direito Administrativo',d:'Licitações (Lei 14.133/21), contratos, improbidade, processo administrativo.',a:'dir'}],
       2:[{t:'Contabilidade Geral',d:'Continue a trilha.',a:'cont'},{t:'Reforma Tributária · EC 132 e LC 214',d:'IBS, CBS, Imposto Seletivo e transição.',a:'trib'},{t:'Estatística',d:'Estatística descritiva, medidas de posição e dispersão, probabilidade.',a:'exa'}],
-      3:[{t:'Contabilidade Geral',d:'Continue a trilha.',a:'cont'},{t:'Legislação Tributária Federal',d:'Continue a trilha.',a:'trib'},{t:'Administração Pública',d:'Modelos de gestão, governança, controle, gestão por resultados.',a:'adm'}],
+      3:[{t:'Contabilidade Geral',d:'Continue a trilha.',a:'cont'},{t:'Legislação Tributária Federal',d:'Continue a trilha.',a:'trib'},{t:'Fluência em Dados',d:'Python, SQL e R; IA generativa, LLMs e engenharia de prompts; Portaria RFB nº 647/2026 (conforme o curso).',a:'exa'}],
       4:[{t:'Contabilidade · BP e DRE',d:'Lei 6.404/76 e CPC 26. A partir da 4ª semana, comece Análise das Demonstrações.',a:'cont'},{t:'Reforma Tributária · LC 227/2026',d:'Siga as aulas do curso para a LC 227/2026.',a:'trib'},{t:'Língua Portuguesa',d:'Questões da banca + reescrita de frases.',a:'dir'}],
-      5:[{t:'Contabilidade Geral',d:'Continue a trilha.',a:'cont'},{t:'Direito Tributário Jurisprudencial',d:'Súmulas e temas do STF e do STJ.',a:'trib'},{t:'Administração Financeira',d:'Orçamento público, ciclo orçamentário, receita e despesa pública.',a:'adm'}],
+      5:[{t:'Contabilidade Geral',d:'Continue a trilha.',a:'cont'},{t:'Direito Tributário Jurisprudencial',d:'Súmulas e temas do STF e do STJ.',a:'trib'},{t:'Administração Pública e Finanças Públicas',d:'Gestão pública e governança; orçamento público, ciclo orçamentário, receita e despesa pública.',a:'adm'}],
       6:[{t:'Contabilidade Geral',d:'Exercícios integrados da semana.',a:'cont'},{t:'Raciocínio Lógico-Matemático',d:'Análise combinatória, probabilidade, matemática financeira.',a:'exa'},{t:'Inglês + Previdenciário',d:'1h de inglês; 1h de contribuições previdenciárias.',a:'dir'}],
       0:[{t:'Revisão da semana',d:'Resumos + caderno de erros.',a:'rev'},{t:'Discursiva',d:'1 questão sobre tema tributário da semana.',a:'rev'},{t:'Minissimulado (domingo sim, domingo não)',d:'40 questões misturadas em 2h.',a:'rev'}]}},
     {id:3,name:'Fase 3 · Matérias específicas',start:'2027-02-01',end:'2027-02-28',weeks:4,goal:'Fechar o edital: Aduaneira, Consumo, Análise das Demonstrações, Fluência em Dados e Compras.',
@@ -494,35 +494,30 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   ];
 
   /* disciplinas do curso, já sem as repetidas */
+  /* As 11 matérias do conteúdo programático provisório do Analista-Tributário (Receita, 27/11/2026) + a discursiva.
+     "al" junta marcações antigas feitas nas matérias que viraram parte de outra. */
   const RFB_DISC=[
-    {k:'cont',n:'Contabilidade Geral',c:'var(--rose)',re:/Contabilidade/},
-    {k:'analise',n:'Análise das Demonstrações Contábeis',c:'var(--rose)',re:/Análise/},
-    {k:'trib',n:'Direito Tributário',c:'var(--lilac)',re:/CTN|Sistema Tributário Nacional|Tributário e Legislação/},
-    {k:'legfed',n:'Legislação Tributária Federal',c:'var(--lilac)',re:/Legislação Tributária Federal|Tributário e Legislação/},
-    {k:'consumo',n:'Legislação Tributária sobre o Consumo',c:'var(--lilac)',re:/Consumo/},
-    {k:'reforma',n:'Reforma Tributária (EC 132, LC 214, LC 227)',c:'var(--lilac)',re:/Reforma/},
-    {k:'juris',n:'Direito Tributário Jurisprudencial',c:'var(--lilac)',re:/Jurisprudencial/},
+    {k:'cont',n:'Contabilidade Geral',c:'var(--rose)',re:/Contabilidade|Análise/,al:['analise']},
+    {k:'trib',n:'Direito Tributário e Previdenciário',c:'var(--lilac)',re:/CTN|Sistema Tributário Nacional|Tributário e Legislação|Jurisprudencial|Previdenciário/,al:['juris','prev']},
+    {k:'legfed',n:'Legislação Tributária (inclui Reforma Tributária)',c:'var(--lilac)',re:/Legislação Tributária Federal|Tributário e Legislação|Consumo|Reforma/,al:['consumo','reforma']},
     {k:'adu',n:'Legislação Aduaneira',c:'var(--lilac)',re:/Aduaneira/},
-    {k:'const',n:'Direito Constitucional',c:'var(--mint)',re:/Constitucional/},
-    {k:'dadm',n:'Direito Administrativo',c:'var(--mint)',re:/Direito Administrativo|Constitucional \+ Administrativo/},
-    {k:'prev',n:'Direito Previdenciário',c:'var(--mint)',re:/Previdenciário/},
     {k:'port',n:'Língua Portuguesa',c:'var(--mint)',re:/Portuguesa/},
     {k:'ing',n:'Língua Inglesa',c:'var(--mint)',re:/Inglês/},
-    {k:'disc',n:'Questões Discursivas',c:'var(--mint)',re:/Discursiva/},
-    {k:'rlm',n:'Raciocínio Lógico-Matemático',c:'var(--sky)',re:/Raciocínio|RLM/},
-    {k:'est',n:'Estatística',c:'var(--sky)',re:/Estatística/},
+    {k:'const',n:'Direito Constitucional',c:'var(--mint)',re:/Constitucional/},
+    {k:'dadm',n:'Direito Administrativo',c:'var(--mint)',re:/Direito Administrativo|Constitucional \+ Administrativo/},
+    {k:'rlm',n:'Raciocínio Lógico-Matemático e Estatística',c:'var(--sky)',re:/Raciocínio|RLM|Estatística/,al:['est']},
     {k:'dados',n:'Fluência em Dados',c:'var(--sky)',re:/Fluência/},
-    {k:'admger',n:'Administração Geral',c:'var(--butter)',re:/Administração Geral|^Administrações/},
-    {k:'admpub',n:'Administração Pública',c:'var(--butter)',re:/Administração Pública|^Administrações/},
-    {k:'admfin',n:'Administração Financeira',c:'var(--butter)',re:/Administração Financeira|^Administrações/},
-    {k:'compras',n:'Adm. de Compras e Materiais',c:'var(--butter)',re:/Compras|^Administrações/}
+    {k:'admger',n:'Administração Geral e Pública e Finanças Públicas',c:'var(--butter)',re:/Administração|^Administrações|Compras/,al:['admpub','admfin','compras']},
+    {k:'disc',n:'Questões Discursivas',c:'var(--mint)',re:/Discursiva/}
   ];
 
   const pad=n=>String(n).padStart(2,'0');
   const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const fmt=s=>{const [y,m,d]=s.split('-');return d+'/'+m};
   const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-  const RFB_EXAM='2027-04-04', RFB_START='2026-11-27';
+  // Prova estimada: cronograma provisório do Termo de Referência (provas em D+104, contando da assinatura do contrato com a FGV).
+  // Com contrato no fim de novembro, D+104 cai em 14/03/2027 (domingo). Ajuste em Concursos quando o edital sair.
+  const RFB_EXAM='2027-03-14', RFB_ORIG_END='2027-04-04', RFB_START='2026-11-27';
   let PHASES=RFB_PHASES, DISC=RFB_DISC, TRAILS=[], EXAM=RFB_EXAM, START=RFB_START, PLAN={}, blocksFor=null;
   const now=new Date(); now.setHours(0,0,0,0);
   const todayS=iso(now);
@@ -595,8 +590,9 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   /* ---------- PROGRESSO ---------- */
   let pcur=new Date(now);
   let sortMode=ui.get('sort','att');
-  const doneOf=k=>Object.values(CS().log).reduce((a,day)=>a+(day[k]||0),0);
-  const lastOf=k=>{const L=CS().log;let l=null;for(const d in L){if((L[d][k]||0)>0&&(!l||d>l))l=d}return l};
+  const keysOf=k=>{const x=DISC.find(d=>d.k===k);return [k].concat((x&&x.al)||[])};
+  const doneOf=k=>{const ks=keysOf(k);return Object.values(CS().log).reduce((a,day)=>a+ks.reduce((b,kk)=>b+(day[kk]||0),0),0)};
+  const lastOf=k=>{const L=CS().log,ks=keysOf(k);let l=null;for(const d in L){if(ks.some(kk=>(L[d][kk]||0)>0)&&(!l||d>l))l=d}return l};
   function ago(s){
     if(!s) return 'ainda não estudou';
     const n=Math.round((now-parse(s))/864e5);
@@ -700,11 +696,11 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     {k:'trib',name:'Direito Tributário → Legislação → Reforma',c:'var(--lilac)',note:'Primeiro o CTN (base de tudo), depois os tributos federais, o consumo e a reforma. A jurisprudência fecha a trilha.',items:[
       'Sistema Tributário Nacional e competência tributária','Limitações ao poder de tributar: princípios','Imunidades','Espécies tributárias (impostos, taxas, contribuições de melhoria, empréstimos compulsórios, contribuições)','Legislação tributária: vigência, aplicação, interpretação e integração','Obrigação tributária e fato gerador','Sujeição passiva, capacidade, domicílio e responsabilidade','Crédito tributário e lançamento','Suspensão, extinção e exclusão do crédito','Garantias, privilégios e administração tributária',
       'IRPF','IRPJ e CSLL','IPI','PIS e Cofins','IOF','Contribuições previdenciárias (custeio)','Simples Nacional','Processo administrativo fiscal (Decreto 70.235/72)',
-      'Tributação sobre o consumo: ICMS, ISS e IPI','Reforma Tributária: EC 132/2023 (visão geral)','LC 214/2025: IBS e CBS','LC 214/2025: Imposto Seletivo, regimes diferenciados e transição','LC 227/2026 (conforme aulas do curso)','Direito Tributário Jurisprudencial: STF e STJ']},
+      'Tributação sobre o consumo: ICMS, ISS e IPI','Reforma Tributária: EC 132/2023 (visão geral)','LC 214/2025: IBS e CBS','LC 214/2025: Imposto Seletivo, regimes diferenciados e transição','LC 227/2026 (conforme aulas do curso)','Código de Defesa do Contribuinte (LC 225/2026)','Direito Tributário Jurisprudencial: STF e STJ']},
     {k:'dir',name:'Direito e Português',c:'var(--mint)',note:'Você já tem base. Use teoria só no que errar nas questões.',items:[
       'Constitucional: direitos fundamentais e organização do Estado','Constitucional: Administração Pública e Sistema Tributário na CF','Administrativo: princípios, poderes e atos','Administrativo: organização, agentes públicos, Lei 8.112/90','Administrativo: licitações (Lei 14.133/21), contratos e improbidade','Previdenciário: custeio da Seguridade Social','Português: interpretação de texto','Português: morfologia e sintaxe','Português: concordância, regência e crase','Português: pontuação e reescrita','Inglês: leitura e questões da banca','Discursivas: 1 por semana até a prova']},
     {k:'exa',name:'Exatas e Dados',c:'var(--sky)',note:'RLM antes de Estatística; Estatística antes de Fluência em Dados.',items:[
-      'RLM: proposições, conectivos e tabela-verdade','RLM: equivalências, negações e argumentação','RLM: conjuntos, porcentagem, razão e proporção','RLM: análise combinatória e probabilidade','RLM: matemática financeira','Estatística: descritiva, posição e dispersão','Estatística: distribuições e amostragem','Estatística: correlação e regressão','Fluência em Dados (conforme o curso)']},
+      'RLM: proposições, conectivos e tabela-verdade','RLM: equivalências, negações e argumentação','RLM: conjuntos, porcentagem, razão e proporção','RLM: análise combinatória e probabilidade','RLM: matemática financeira','Estatística: descritiva, posição e dispersão','Estatística: distribuições e amostragem','Estatística: correlação e regressão','Estatística: teorema de Bayes','Estatística: regressão logística e séries temporais','Fluência em Dados: Python, SQL e R','Fluência em Dados: IA generativa, LLMs e engenharia de prompts','Fluência em Dados: alucinações, vieses e verificação de respostas de IA','Fluência em Dados: Big Data, ciência de dados e segurança da informação','Fluência em Dados: Política de IA da Receita (Portaria RFB nº 647/2026)']},
     {k:'adm',name:'Administração',c:'var(--butter)',note:'Geral primeiro, depois Pública, Financeira e Compras.',items:[
       'Administração Geral: funções administrativas','Administração Geral: liderança, motivação e comunicação','Administração Pública: modelos de gestão e governança','Administração Pública: controle e gestão por resultados','Administração Financeira: orçamento e ciclo orçamentário','Administração Financeira: receita e despesa pública','Compras e Materiais: gestão de estoques e classificação ABC','Compras e Materiais: compras públicas e logística','Legislação Aduaneira: território, controle e despacho','Legislação Aduaneira: regimes, tributos e penalidades']}
   ];
@@ -756,7 +752,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   /* Receita: muda só a data da prova e as fases 1 a 4 esticam ou encolhem na mesma proporção */
   function rfbPhases(prova){
     const base=RFB_PHASES.map(p=>Object.assign({},p));
-    if(!prova||prova===RFB_EXAM) return base;
+    if(!prova) prova=RFB_EXAM;
+    if(prova===RFB_ORIG_END) return base;
     const s0=parse('2026-11-30'), total=Math.max(4,Math.round((parse(prova)-s0)/864e5)+1);
     const orig=[28,35,28,35], soma=126; let d=new Date(s0), acc=0;
     for(let i=1;i<=4;i++){
@@ -830,7 +827,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     const c=concAtivo();
     if(!c){
       if(cfg().ativo!=='rfb') cfg().ativo='rfb';
-      EXAM=cfg().rfbProva||RFB_EXAM; START=RFB_START; PHASES=rfbPhases(cfg().rfbProva); DISC=RFB_DISC; TRAILS=RFB_TRAILS; blocksFor=rfbBlocksFor;
+      EXAM=cfg().rfbProva||RFB_EXAM; START=RFB_START; PHASES=rfbPhases(cfg().rfbProva||RFB_EXAM); DISC=RFB_DISC; TRAILS=RFB_TRAILS; blocksFor=rfbBlocksFor;
     } else {
       const g=gerarPlano(c);
       EXAM=c.prova; START=c.inicio||todayS; PHASES=g.phases; DISC=g.disc; TRAILS=g.trails; blocksFor=g.blocksFor;
@@ -844,7 +841,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     const c=concAtivo(), dd=Math.max(0,Math.round((parse(EXAM)-now)/864e5));
     document.getElementById('ptitulo').textContent=c?'Rumo ao '+(c.cargo?c.cargo+' · ':'')+c.nome:'Rumo ao Analista-Tributário da Receita';
     let h='<span class="pill"><b>'+dd+'</b> dias até a prova ('+fmt(EXAM)+'/'+EXAM.slice(0,4)+')</span>';
-    if(!c) h+='<span class="pill">Edital previsto: dezembro/2026</span>'; else if(c.banca) h+='<span class="pill">Banca: '+esc(c.banca)+'</span>';
+    if(!c) h+='<span class="pill">Edital previsto: dezembro/2026 · prova estimada pelo cronograma provisório</span>'; else if(c.banca) h+='<span class="pill">Banca: '+esc(c.banca)+'</span>';
     const ops=['<option value="rfb">Receita Federal</option>'].concat(cfg().concursos.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>')).join('');
     h+='<label class="pill selpill"><span>Concurso:</span><select id="concsel" aria-label="Trocar de concurso">'+ops+'</select></label>';
     const el=document.getElementById('count'); el.innerHTML=h;
