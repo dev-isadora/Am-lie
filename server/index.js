@@ -120,7 +120,7 @@ async function main() {
   await db.init();
   await ensureAdmin();
   const port = Number(process.env.PORT || 3000);
-  createServer().listen(port, () => console.log(`Sistema de estudos rodando na porta ${port} (banco: ${db.isRemote ? 'Turso' : 'arquivo local'})`));
+  createServer().listen(port, () => console.log(`Ada rodando na porta ${port} (banco: ${db.isRemote ? 'Turso' : 'arquivo local'})`));
 }
 
 if (require.main === module) main().catch((e) => { console.error('Falha ao iniciar:', e.message); process.exit(1); });

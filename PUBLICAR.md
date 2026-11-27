@@ -1,4 +1,4 @@
-# Como colocar o sistema de estudos no ar (de graça)
+# Como colocar a Ada no ar (de graça)
 
 Mesmo esquema do Actra, mas separado: banco próprio no **Turso** e site próprio no **Render**.
 Use as mesmas contas que você já tem (as do Actra). Tempo: uns 20 minutos.
@@ -14,7 +14,7 @@ Use as mesmas contas que você já tem (as do Actra). Tempo: uns 20 minutos.
 2. **New → Web Service** → escolha o repositório deste sistema.
    - Se ele não aparecer: **Configure account** / **Configure GitHub App** → libere o repositório → volte.
 3. Preencha:
-   - **Name:** o nome do sistema (vira o endereço `nome.onrender.com`)
+   - **Name:** `ada` (vira o endereço, algo como `ada-xxxx.onrender.com`)
    - **Branch:** `main` · **Region:** Virginia (US East) · **Runtime:** Docker · **Instance Type:** Free
 4. **Environment Variables:**
 
@@ -33,5 +33,5 @@ Use as mesmas contas que você já tem (as do Actra). Tempo: uns 20 minutos.
 Crie um segundo cronjob (o do Actra continua) com a URL `https://SEU-LINK.onrender.com/api/health`, a cada 10 minutos.
 
 ## Se algo der errado
-No Render, aba **Logs**: a linha `Sistema de estudos rodando ... (banco: Turso)` indica sucesso.
+No Render, aba **Logs**: a linha `Ada rodando ... (banco: Turso)` indica sucesso.
 `Falha ao iniciar` costuma ser URL ou token do Turso copiados com erro.

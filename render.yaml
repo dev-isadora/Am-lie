@@ -1,7 +1,7 @@
 # Render (plano gratuito). Os dados ficam no Turso.
 services:
   - type: web
-    name: estudos
+    name: ada
     runtime: docker
     plan: free
     healthCheckPath: /api/health

@@ -1,5 +1,5 @@
 {
-  "name": "isa-estudos",
+  "name": "ada",
   "version": "1.0.0",
   "description": "Cronograma de estudos da Isa para o concurso da Receita Federal, com login e dados salvos no Turso",
   "main": "server/index.js",

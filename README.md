@@ -1,4 +1,4 @@
-# Isa na Receita · sistema de estudos
+# Ada · sistema de estudos da Isa
 
 Cronograma de estudos para o concurso de Analista-Tributário da Receita Federal: checklist do dia, progresso por disciplina, fases, trilhas e método. Tem login próprio e salva as marcações no Turso, então aparece igual no celular, no tablet e no computador.
 
