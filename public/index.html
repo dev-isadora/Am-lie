@@ -9,7 +9,8 @@
   --bg:#FBF3F6; --surface:#FFFFFF; --ink:#3B2A3F; --muted:#86718C; --line:#F0DDE6;
   --rose:#E2759F; --lilac:#A98FDB; --mint:#6FC3A6; --butter:#E8BE55; --sky:#7FB2E5; --peach:#EE9A7A;
   --quote:#E2759F;
-  --glass:color-mix(in srgb,#FFFFFF 45%,transparent);
+  --glass:color-mix(in srgb,#FFFFFF 38%,transparent);
+  --tex-a:55%; --tex-b:45%; --tex-c:30%; --grain:.35; --grain-blend:multiply;
   --f-display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
   --f-body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-hand:"Caveat","Bradley Hand",cursive;
@@ -17,28 +18,29 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1E1721; --surface:#2A2030; --ink:#F5EAF2; --muted:#B8A5BE; --line:#3D3044;
   --rose:#F29BBE; --lilac:#C3B0EE; --mint:#86D3B8; --butter:#EDCB72; --sky:#97C2EE; --peach:#F3B095; --quote:#F29BBE;
-  --glass:color-mix(in srgb,#2A2030 45%,transparent);
+  --glass:color-mix(in srgb,#2A2030 40%,transparent);
+  --tex-a:30%; --tex-b:22%; --tex-c:12%; --grain:.16; --grain-blend:screen;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1E1721; --surface:#2A2030; --ink:#F5EAF2; --muted:#B8A5BE; --line:#3D3044;
   --rose:#F29BBE; --lilac:#C3B0EE; --mint:#86D3B8; --butter:#EDCB72; --sky:#97C2EE; --peach:#F3B095; --quote:#F29BBE;
-  --glass:color-mix(in srgb,#2A2030 45%,transparent);
+  --glass:color-mix(in srgb,#2A2030 40%,transparent);
+  --tex-a:30%; --tex-b:22%; --tex-c:12%; --grain:.16; --grain-blend:screen;
   color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-.bgquotes{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:minmax(190px,auto);gap:24px 56px;padding:48px 40px;align-content:start}
-.bgquotes span{font-family:var(--f-hand);color:var(--quote);opacity:.09;font-size:clamp(22px,2.4vw,30px);line-height:1.15;align-self:center;text-wrap:balance}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bgquotes span{opacity:.06}}
-:root[data-theme="dark"] .bgquotes span{opacity:.06}
-/* em telas largas, as frases ficam só nas duas laterais, longe do conteúdo */
-@media (min-width:1300px){
-  .bgquotes{grid-template-columns:1fr 880px 1fr;grid-auto-rows:auto;grid-auto-flow:row dense;gap:72px 32px;padding:56px 32px}
-  .bgquotes span:nth-child(odd){grid-column:1}
-  .bgquotes span:nth-child(even){grid-column:3}
-}
-@media (max-width:1299px){.bgquotes span{opacity:.06}}
+/* Textura de fundo: manchas suaves de cor (aquarela) + granulado de papel. O vidro dos cartões deixa ver essa textura. */
+.bgtex{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(42vmax 42vmax at 8% 12%,color-mix(in srgb,var(--rose) var(--tex-a),transparent),transparent 70%),
+  radial-gradient(38vmax 38vmax at 92% 8%,color-mix(in srgb,var(--lilac) var(--tex-a),transparent),transparent 70%),
+  radial-gradient(40vmax 40vmax at 88% 72%,color-mix(in srgb,var(--mint) var(--tex-b),transparent),transparent 70%),
+  radial-gradient(36vmax 36vmax at 18% 88%,color-mix(in srgb,var(--sky) var(--tex-b),transparent),transparent 70%),
+  radial-gradient(30vmax 30vmax at 50% 45%,color-mix(in srgb,var(--butter) var(--tex-c),transparent),transparent 70%),
+  var(--bg)}
+.bgtex::after{content:"";position:absolute;inset:0;opacity:var(--grain);mix-blend-mode:var(--grain-blend);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0 0.5 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;display:grid;gap:18px}
 
 header{display:grid;gap:6px}
@@ -54,12 +56,12 @@ h1{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,6vw,44px);l
 .quote small{color:var(--muted);font-size:13px}
 .quote:focus-visible,.tab:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--lilac);outline-offset:2px}
 
-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:5px;border-radius:18px;border:1.5px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);padding:5px;border-radius:18px;border:1.5px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .tab{border:0;background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:500;font-size:15px;padding:10px 2px;border-radius:13px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab[aria-selected="true"]{background:color-mix(in srgb,var(--rose) 22%,transparent);color:var(--ink)}
 
-.card{background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1.5px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
 h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
 h3{font-family:var(--f-display);font-weight:500;font-size:18px;margin:0}
 .muted{color:var(--muted)}
@@ -168,7 +170,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div class="bgquotes" aria-hidden="true" id="bgq"></div>
+<div class="bgtex" aria-hidden="true"></div>
 
 <div class="loginwrap" id="login" hidden>
   <form class="card loginbox" id="loginform" autocomplete="on">
@@ -436,9 +438,6 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   }
 
   /* ---------- frases ---------- */
-  const bg=document.getElementById('bgq');
-  // grade de frases: cada uma no seu espaço, repetida para preencher telas grandes
-  for(let i=0;i<QUOTES.length*3;i++){const s=document.createElement('span');s.textContent=QUOTES[i%QUOTES.length];s.style.transform='rotate('+(i%2?2:-3)+'deg)';bg.appendChild(s)}
   let qi=new Date().getDate()%QUOTES.length;
   const qt=document.getElementById('qtext');
   const showQ=()=>{qt.textContent=QUOTES[qi]};
