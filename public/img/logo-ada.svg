@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 322 112" role="img" aria-label="ADA">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="110"><stop offset="0" stop-color="#F29BBE"/><stop offset=".45" stop-color="#E2759F"/><stop offset=".75" stop-color="#B48CD6"/><stop offset="1" stop-color="#A98FDB"/></linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-width="5.5" stroke-linejoin="miter" stroke-miterlimit="12">
+  <path d="M0,100 L40,4 L80,100"/>
+  <path d="M124,2.75 V100 M124,2.75 H150 A48.6,48.6 0 0 1 150,100 H124"/>
+  <path d="M230,100 L270,4 L310,100"/>
+</g>
+<g fill="url(#g)"><circle cx="28" cy="70" r="4"/><circle cx="40" cy="70" r="4"/><circle cx="52" cy="70" r="4"/><circle cx="258" cy="70" r="4"/><circle cx="270" cy="70" r="4"/><circle cx="282" cy="70" r="4"/></g>
+</svg>
