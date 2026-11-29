@@ -292,7 +292,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 <div class="wrap">
   <header>
     <div class="rowend"><span class="brand"><img src="img/simbolo-ada.svg" alt="" width="34" height="34"><span class="hello">oi, Isa</span></span><button class="btn" type="button" id="sair">Sair</button></div>
-    <h1 id="ptitulo">Rumo ao Analista-Tributário da Receita</h1>
+    <h1 id="ptitulo">Analista-Tributário · Receita Federal</h1>
     <p class="sub">Cronograma progressivo: do básico ao avançado, um bloco de cada vez.</p>
     <div class="count" id="count"></div>
   </header>
@@ -1010,7 +1010,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 
   function renderHeader(){
     const c=concAtivo(), dd=Math.max(0,Math.round((parse(EXAM)-now)/864e5));
-    document.getElementById('ptitulo').textContent=c?'Rumo ao '+(c.cargo?c.cargo+' · ':'')+c.nome:'Rumo ao Analista-Tributário da Receita';
+    document.getElementById('ptitulo').textContent=c?(c.cargo?c.cargo+' · ':'')+c.nome:'Analista-Tributário · Receita Federal';
     let h='<span class="pill"><b>'+dd+'</b> dias até a prova ('+fmt(EXAM)+'/'+EXAM.slice(0,4)+')</span>';
     if(!c) h+='<span class="pill">Edital previsto: dezembro/2026 · prova estimada pelo cronograma provisório</span>'; else if(c.banca) h+='<span class="pill">Banca: '+esc(c.banca)+'</span>';
     const ops=['<option value="rfb">Receita Federal</option>'].concat(cfg().concursos.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>')).join('');
