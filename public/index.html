@@ -236,6 +236,23 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:6px}
 .tema.s1 .tema-est::after{content:"estudando"}
 .legend .tema-ico{width:14px;height:14px;margin:0 2px 0 8px;border-width:2px}
 .legend .tema-ico.s2::after{left:3px;top:0;width:4px;height:7px;border-width:0 2px 2px 0}
+.foco{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--rose) 12%,transparent);border:1px solid var(--glass-edge);font-size:15px}
+.rlegenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.rlegenda span{display:inline-flex;align-items:center;gap:6px}
+.rl-barra{display:inline-block;width:18px;height:8px;border-radius:4px;background:var(--lilac)}
+.rl-marca{display:inline-block;width:3px;height:14px;border-radius:2px;background:var(--ink);opacity:.6}
+.resumo{display:grid;gap:4px}
+.rlinha{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,2fr) 52px 220px;gap:12px;align-items:center;padding:6px 8px;border-radius:10px}
+.rlinha:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.rnome{font-size:14px;font-weight:700;line-height:1.2;min-width:0}
+.rbarra{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.rbarra i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--lilac);transition:width .4s}
+.r-late .rbarra i{background:var(--rose)}.r-ok .rbarra i{background:var(--mint)}.r-ahead .rbarra i{background:var(--lilac)}.r-wait .rbarra i{background:var(--muted)}
+.rbarra b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);opacity:.6}
+.rnum{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.rst{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rtemas{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:620px){.rlinha{grid-template-columns:1fr auto;gap:6px 10px}.rbarra{grid-column:1/-1;grid-row:2}.rst{grid-column:1/-1}.rnum{grid-row:1;grid-column:2}}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);resize:vertical}
 @media (max-width:560px){nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}.tab{padding:10px 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -331,6 +348,14 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
       <div class="cheer" id="cheer"></div>
       <button class="btn soft" type="button" id="goprog">Registrar o que estudei ›</button>
     </div>
+  </section>
+
+  <!-- RESUMO (aparece junto com a aba Hoje) -->
+  <section id="v-resumo" class="card">
+    <div class="dayhead"><div><div class="eyebrow">Onde você está</div><h2>Suas matérias</h2></div></div>
+    <div class="foco" id="rfoco"></div>
+    <div class="rlegenda"><span><i class="rl-barra"></i>blocos estudados</span><span><i class="rl-marca"></i>onde deveria estar hoje</span></div>
+    <div class="resumo" id="rlista" role="list"></div>
   </section>
 
   <!-- PROGRESSO -->
@@ -508,7 +533,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
   function kvSet(k,v){CS().kv[k]=v;changed()}
   function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
   let ref=null,dirty=false,timer=null,writing=Promise.resolve(),merged=false;
-  function changed(){saveLocal();dirty=true;ui.set('estudos-pendente',true);if(ref){clearTimeout(timer);timer=setTimeout(flush,700)}}
+  function changed(){saveLocal();dirty=true;ui.set('estudos-pendente',true);if(ref){clearTimeout(timer);timer=setTimeout(flush,700)}try{renderResumo()}catch(e){}}
   function flush(){
     if(!ref) return;
     const body={log:S.log,kv:S.kv,extra:S.extra||{},cfg:S.cfg||null,v:2};
@@ -900,7 +925,36 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     });
   }
 
-  function renderAll(){renderHeader();renderDay();renderProg();renderFases();renderTrilhas();renderConcursos()}
+  /* ---------- gráfico da aba Hoje: todas as matérias, onde você está e onde pôr energia ---------- */
+  function renderResumo(){
+    const box=document.getElementById('rlista'); if(!box||!DISC.length||!PLAN) return;
+    const linhas=DISC.filter(x=>PLAN[x.k]).map(x=>{
+      const total=Math.max(1,Math.round(PLAN[x.k].total)), done=doneOf(x.k), exp=Math.round(expectedBy(x.k,todayS));
+      const tr=trilhaDe(x.k); let temas='';
+      if(tr){const st=estados(tr),c=Object.values(st).filter(v=>v===2).length;temas=c+'/'+tr.items.length+' temas'}
+      let st,txt;
+      if(exp===0&&done===0){st='wait';const f=firstDate(x.k);txt='começa em '+(f?fmt(f):'—')}
+      else if(exp-done>=2){st='late';txt='atrasada · faltam '+(exp-done)}
+      else if(done-exp>=2){st='ahead';txt='adiantada'}
+      else {st='ok';txt='em dia'}
+      return {k:x.k,n:x.n,total,done,exp,def:exp-done,st,txt,temas};
+    });
+    const ordem={late:0,ok:1,ahead:2,wait:3};
+    linhas.sort((a,b)=>(ordem[a.st]-ordem[b.st])||(b.def-a.def)||(a.done/a.total-b.done/b.total));
+    const foco=linhas.filter(l=>l.st==='late').slice(0,3);
+    document.getElementById('rfoco').innerHTML=foco.length
+      ?'<b>Mais energia em:</b> '+foco.map(l=>esc(l.n)+' <span class="muted">(faltam '+l.def+')</span>').join(', ')
+      :'<b>Tudo em dia.</b> <span class="muted">Siga o cronograma e mantenha o ritmo.</span>';
+    box.innerHTML=linhas.map(l=>{
+      const pd=Math.min(100,l.done/l.total*100), pe=Math.min(100,l.exp/l.total*100);
+      const dica=l.n+': '+l.done+' de '+l.total+' blocos estudados; o cronograma previa '+l.exp+' até hoje'+(l.temas?'; '+l.temas+' concluídos':'')+'.';
+      return '<div class="rlinha r-'+l.st+'" role="listitem" title="'+esc(dica)+'"><div class="rnome">'+esc(l.n)+'</div>'+
+        '<div class="rbarra"><i style="width:'+pd+'%"></i>'+(l.exp?'<b style="left:'+pe+'%"></b>':'')+'</div>'+
+        '<div class="rnum">'+l.done+'/'+l.total+'</div><div class="rst"><span class="chip '+({late:'late',ok:'ok',ahead:'ahead',wait:'wait'}[l.st])+'">'+l.txt+'</span>'+(l.temas?'<span class="rtemas">'+l.temas+'</span>':'')+'</div></div>';
+    }).join('');
+  }
+
+  function renderAll(){renderHeader();renderDay();renderProg();renderFases();renderTrilhas();renderConcursos();renderResumo()}
 
   /* ---------- abas ---------- */
   const tabs=[...document.querySelectorAll('.tab')];
@@ -909,6 +963,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     if(!VIEWS.includes(v)) v='hoje';
     tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v?'true':'false'));
     VIEWS.forEach(x=>document.getElementById('v-'+x).hidden=x!==v);
+    document.getElementById('v-resumo').hidden=v!=='hoje';
     ui.set('tab',v);
   }
   tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
