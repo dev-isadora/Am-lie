@@ -12,7 +12,8 @@
   --bg:#FBF3F6; --surface:#FFFFFF; --ink:#3B2A3F; --muted:#86718C; --line:#F0DDE6;
   --rose:#E2759F; --lilac:#A98FDB; --mint:#6FC3A6; --butter:#E8BE55; --sky:#7FB2E5; --peach:#EE9A7A;
   --quote:#E2759F;
-  --glass:color-mix(in srgb,#FFFFFF 16%,transparent);
+  --glass:color-mix(in srgb,#FFFFFF 12%,transparent);
+  --orb-op:.75;
   --glass-edge:color-mix(in srgb,#FFFFFF 60%,transparent);
   --glass-shine:color-mix(in srgb,#FFFFFF 45%,transparent);
   --glass-shadow:0 8px 32px color-mix(in srgb,#3B2A3F 10%,transparent);
@@ -25,7 +26,8 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1E1721; --surface:#2A2030; --ink:#F5EAF2; --muted:#B8A5BE; --line:#3D3044;
   --rose:#F29BBE; --lilac:#C3B0EE; --mint:#86D3B8; --butter:#EDCB72; --sky:#97C2EE; --peach:#F3B095; --quote:#F29BBE;
-  --glass:color-mix(in srgb,#2A2030 22%,transparent);
+  --glass:color-mix(in srgb,#2A2030 12%,transparent);
+  --orb-op:.55;
   --glass-edge:color-mix(in srgb,#FFFFFF 16%,transparent);
   --glass-shine:color-mix(in srgb,#FFFFFF 10%,transparent);
   --glass-shadow:0 8px 32px color-mix(in srgb,#000000 30%,transparent);
@@ -35,7 +37,8 @@
 :root[data-theme="dark"]{
   --bg:#1E1721; --surface:#2A2030; --ink:#F5EAF2; --muted:#B8A5BE; --line:#3D3044;
   --rose:#F29BBE; --lilac:#C3B0EE; --mint:#86D3B8; --butter:#EDCB72; --sky:#97C2EE; --peach:#F3B095; --quote:#F29BBE;
-  --glass:color-mix(in srgb,#2A2030 22%,transparent);
+  --glass:color-mix(in srgb,#2A2030 12%,transparent);
+  --orb-op:.55;
   --glass-edge:color-mix(in srgb,#FFFFFF 16%,transparent);
   --glass-shine:color-mix(in srgb,#FFFFFF 10%,transparent);
   --glass-shadow:0 8px 32px color-mix(in srgb,#000000 30%,transparent);
@@ -70,6 +73,17 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
 .fig svg text{fill:currentColor;stroke:none;font:600 22px var(--f-body)}
 .fig{width:clamp(96px,10vw,140px)}
 @media (max-width:700px){.fig{width:96px}.fig-newton,.fig-franklin,.fig-galileu,.fig-davinci,.fig-dosto{display:none}.fig-tesla{--x:12%;--y:2%}.fig-ada{--x:88%;--y:16%}.fig-einstein{--x:12%;--y:40%}.fig-curie{--x:88%;--y:58%}.fig-dumont{--x:14%;--y:76%}.fig-darwin{--x:86%;--y:86%}}
+.orb{position:absolute;border-radius:50%;opacity:var(--orb-op);filter:blur(1px)}
+.o1{width:300px;height:300px;left:28%;top:6%;background:radial-gradient(circle at 35% 35%,var(--rose),transparent 70%)}
+.o2{width:240px;height:240px;left:58%;top:22%;background:radial-gradient(circle at 35% 35%,var(--lilac),transparent 70%)}
+.o3{width:340px;height:340px;left:36%;top:48%;background:radial-gradient(circle at 35% 35%,var(--mint),transparent 70%)}
+.o4{width:200px;height:200px;left:66%;top:62%;background:radial-gradient(circle at 35% 35%,var(--butter),transparent 70%)}
+.o5{width:260px;height:260px;left:22%;top:78%;background:radial-gradient(circle at 35% 35%,var(--sky),transparent 70%)}
+.o6{width:180px;height:180px;left:48%;top:86%;background:radial-gradient(circle at 35% 35%,var(--rose),transparent 70%)}
+.o7{width:150px;height:150px;left:44%;top:30%;background:radial-gradient(circle at 35% 35%,var(--peach),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.orb{animation:flutua 26s ease-in-out infinite alternate}.o2,.o5{animation-duration:32s;animation-direction:alternate-reverse}.o3,.o6{animation-duration:38s}}
+@keyframes flutua{from{transform:translate(0,0)}to{transform:translate(40px,-50px)}}
+@media (max-width:700px){.orb{transform:scale(.7)}.o1{left:-10%}.o3{left:10%}.o2{left:55%}}
 .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;display:grid;gap:18px}
 
 header{display:grid;gap:6px}
@@ -85,12 +99,12 @@ h1{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,6vw,44px);l
 .quote small{color:var(--muted);font-size:13px}
 .quote:focus-visible,.tab:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--lilac);outline-offset:2px}
 
-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:linear-gradient(135deg,var(--glass-shine),transparent 42%),var(--glass);-webkit-backdrop-filter:blur(7px) saturate(1.5);backdrop-filter:blur(7px) saturate(1.5);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow);padding:5px;border-radius:18px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:linear-gradient(135deg,var(--glass-shine),transparent 42%),var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow);padding:5px;border-radius:18px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .tab{border:0;background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:500;font-size:15px;padding:10px 2px;border-radius:13px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab[aria-selected="true"]{background:color-mix(in srgb,var(--rose) 26%,transparent);box-shadow:inset 0 1px 0 var(--glass-edge);color:var(--ink)}
 
-.card{background:linear-gradient(135deg,var(--glass-shine),transparent 42%),var(--glass);-webkit-backdrop-filter:blur(7px) saturate(1.5);backdrop-filter:blur(7px) saturate(1.5);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
+.card{background:linear-gradient(135deg,var(--glass-shine),transparent 42%),var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
 h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
 h3{font-family:var(--f-display);font-weight:500;font-size:18px;margin:0}
 .muted{color:var(--muted)}
@@ -104,7 +118,7 @@ h3{font-family:var(--f-display);font-weight:500;font-size:18px;margin:0}
 .btn.soft{background:color-mix(in srgb,var(--rose) 18%,transparent);border-color:transparent}
 .phasechip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;background:color-mix(in srgb,var(--lilac) 22%,var(--surface))}
 .blocks{display:grid;gap:10px}
-.block{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--c,var(--lilac)) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--c,var(--lilac)) 30%,transparent);cursor:pointer}
+.block{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--c,var(--lilac)) 9%,transparent);border:1.5px solid color-mix(in srgb,var(--c,var(--lilac)) 30%,transparent);cursor:pointer}
 .block input{appearance:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--c);background:var(--surface);margin:2px 0 0;cursor:pointer;display:grid;place-items:center}
 .block input:checked{background:var(--c)}
 .block input:checked::after{content:"";width:7px;height:12px;border:solid var(--surface);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
@@ -129,7 +143,7 @@ h3{font-family:var(--f-display);font-weight:500;font-size:18px;margin:0}
 .overall{display:grid;gap:6px}
 .overall .nums{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
 .discs{display:grid;gap:8px}
-.disc{display:grid;gap:7px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.disc{display:grid;gap:7px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--c) 7%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 22%,transparent)}
 .disc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent)}
 .dtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .dname{font-family:var(--f-display);font-weight:500;font-size:17px;line-height:1.2;min-width:0}
@@ -222,7 +236,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div class="bgtex" aria-hidden="true"></div>
+<div class="bgtex" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i><i class="orb o5"></i><i class="orb o6"></i><i class="orb o7"></i></div>
 <div class="bgfigs" aria-hidden="true">
 <figure class="fig fig-tesla" aria-hidden="true"><svg viewBox="0 0 170 170"><ellipse cx="60" cy="72" rx="25" ry="31"/><path d="M47 68 q4 -3 8 0 M65 68 q4 -3 8 0"/><circle cx="51" cy="70" r="1.2"/><circle cx="69" cy="70" r="1.2"/><path d="M60 72 L57 84 Q60 86 63 84"/><path d="M50 112 L50 130 M70 112 L70 130"/><path d="M22 168 C26 140 42 130 60 130 C78 130 94 140 98 168"/><path d="M35 64 C33 40 48 33 60 40 C72 33 87 40 85 64"/><path d="M60 40 L60 46"/><path d="M48 90 C54 86 58 88 60 90 C62 88 66 86 72 90"/><path d="M50 136 L60 143 L70 136 L70 146 L60 141 L50 146 Z"/><path d="M128 40 L116 70 L130 70 L118 104" stroke-width="2.2"/><path d="M140 52 l8 -6 M142 66 l9 0 M138 80 l8 6"/></svg><figcaption>Nikola Tesla</figcaption></figure>
 <figure class="fig fig-ada" aria-hidden="true"><svg viewBox="0 0 170 170"><ellipse cx="60" cy="72" rx="25" ry="31"/><path d="M47 68 q4 -3 8 0 M65 68 q4 -3 8 0"/><circle cx="51" cy="70" r="1.2"/><circle cx="69" cy="70" r="1.2"/><path d="M60 72 L57 84 Q60 86 63 84"/><path d="M53 94 Q60 98 67 94"/><path d="M50 112 L50 130 M70 112 L70 130"/><path d="M22 168 C26 140 42 130 60 130 C78 130 94 140 98 168"/><path d="M35 70 C30 38 48 32 60 38 C72 32 90 38 85 70"/><path d="M60 38 L60 46"/><path d="M36 66 C26 72 28 88 36 88 M84 66 C94 72 92 88 84 88"/><path d="M30 160 C40 150 80 150 90 160"/><rect x="112" y="46" width="44" height="58" rx="3"/><path d="M118 56 h32 M118 66 h32 M118 76 h32 M118 86 h32 M118 96 h32" stroke-dasharray="2 5"/></svg><figcaption>Ada Lovelace</figcaption></figure>
