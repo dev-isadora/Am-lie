@@ -165,6 +165,13 @@ ul.clean{margin:0;padding-left:20px;display:grid;gap:6px}
 .mat .minput{flex:1;min-width:140px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-weight:700;background:var(--bg);color:var(--ink)}
 .mat select{border:1.5px solid var(--line);border-radius:12px;padding:8px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.linkbtn{background:none;border:0;padding:2px 0;color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c,var(--rose));text-decoration-thickness:2px;text-underline-offset:3px}
+.notas{display:flex;flex-wrap:wrap;gap:6px}
+.nota{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:3px 4px 3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.nota button{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:0 6px}
+.notaform{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.hist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;max-height:220px;overflow:auto}
+.hist b{font-variant-numeric:tabular-nums;margin-right:4px}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);resize:vertical}
 @media (max-width:560px){nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none}.tab{padding:10px 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -224,7 +231,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
     <div class="progress" aria-hidden="true"><i id="bar"></i></div>
     <div class="rowend">
       <div class="cheer" id="cheer"></div>
-      <button class="btn soft" type="button" id="goprog">Marcar no Progresso ›</button>
+      <button class="btn soft" type="button" id="goprog">Registrar o que estudei ›</button>
     </div>
   </section>
 
@@ -254,7 +261,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
         </div>
         <span class="sync" id="sync" data-s="loading"><i></i><span>Conectando à sua conta…</span></span>
       </div>
-      <div class="legend"><span>Toque no + a cada bloco (cerca de 2h) que estudar.</span><span><b></b> = onde você deveria estar hoje, pelo cronograma</span></div>
+      <div class="legend"><span>Toque no + a cada bloco (cerca de 2h) que estudar e anote o que foi: aula do curso ou assunto da trilha.</span><span><b></b> = onde você deveria estar hoje, pelo cronograma</span></div>
     </div>
     <div class="discs" id="discs"></div>
     <details class="card" id="backup">
@@ -644,7 +651,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
       else chip='<span class="chip ok">em dia</span>';
       el.innerHTML='<div class="dtop"><div class="dname"></div><div class="stepper"><button type="button" class="minus" aria-label="Tirar um bloco">−</button><output>'+r.today+'</output><button type="button" class="plus" aria-label="Adicionar um bloco">+</button></div></div>'+
         '<div class="dbar"><i style="width:'+Math.min(100,r.done/r.total*100)+'%"></i><b style="left:'+Math.min(100,r.exp/r.total*100)+'%"></b></div>'+
-        '<div class="dmeta"><span>'+r.done+' de '+r.total+' blocos · '+ago(r.last)+'</span>'+chip+'</div>';
+        '<div class="dmeta"><span>'+r.done+' de '+r.total+' blocos · '+ago(r.last)+'</span>'+chip+'</div>'+
+        notasHtml(r,s);
       el.querySelector('.dname').textContent=r.n;
       const minus=el.querySelector('.minus'); minus.disabled=r.today===0;
       const step=delta=>{
@@ -654,12 +662,60 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10
         changed(); renderProg();
       };
       minus.onclick=()=>step(-1);
-      el.querySelector('.plus').onclick=()=>step(1);
+      el.querySelector('.plus').onclick=()=>{formK=r.k;histK=null;step(1)};
+      ligaNotas(el,r,s);
       el.querySelector('.plus').setAttribute('aria-label','Adicionar um bloco de '+r.n);
       minus.setAttribute('aria-label','Tirar um bloco de '+r.n);
       box.appendChild(el);
     });
     document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode?'true':'false'));
+    const fi=box.querySelector('.notaform input[type=text]');
+    if(fi){fi.focus({preventScroll:true});fi.closest('.disc').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  }
+
+  /* ---------- o que estudei: anotações por matéria (guardadas como n:<matéria> = [{d,t}]) ---------- */
+  let formK=null, histK=null;
+  const trilhaDe=k=>TRAILS.find(t=>t.k===k||t.k==='p26-'+k)||null;
+  function notasHtml(r,s){
+    const notas=kvGet('n:'+r.k,[]);
+    const doDia=notas.map((n,i)=>Object.assign({i},n)).filter(n=>n.d===s);
+    let h='';
+    if(doDia.length) h+='<div class="notas">'+doDia.map(n=>'<span class="nota">'+esc(n.t)+'<button type="button" data-rmn="'+n.i+'" aria-label="Apagar esta anotação">×</button></span>').join('')+'</div>';
+    if(formK===r.k){
+      const tr=trilhaDe(r.k), itens=tr?tr.items:[];
+      h+='<form class="notaform" autocomplete="off"><label class="field"><span>O que você estudou?</span>'+
+        '<input type="text" list="dl-'+esc(r.k)+'" maxlength="200" placeholder="Ex.: Aula 03 · SQL"></label>'+
+        '<datalist id="dl-'+esc(r.k)+'">'+itens.map(i=>'<option value="'+esc(i)+'"></option>').join('')+'</datalist>'+
+        '<label class="wk concl" hidden><input type="checkbox" checked> Marcar este assunto como concluído na Trilha</label>'+
+        '<div class="rowend" style="justify-content:flex-start;gap:8px"><button class="btn soft" type="submit">Salvar</button><button class="btn" type="button" data-pular>Agora não</button></div></form>';
+    }
+    h+='<div class="rowend" style="justify-content:flex-start;gap:14px">'+(formK===r.k?'':'<button type="button" class="linkbtn" data-anotar>+ Anotar o que estudei</button>')+
+      (notas.length?'<button type="button" class="linkbtn" data-hist>'+(histK===r.k?'Esconder histórico':'Histórico ('+notas.length+')')+'</button>':'')+'</div>';
+    if(histK===r.k&&notas.length){
+      const ord=notas.map((n,i)=>Object.assign({i},n)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.i-a.i);
+      h+='<ul class="hist">'+ord.map(n=>'<li><b>'+fmt(n.d)+'</b> '+esc(n.t)+'</li>').join('')+'</ul>';
+    }
+    return h;
+  }
+  function ligaNotas(el,r,s){
+    el.querySelectorAll('[data-rmn]').forEach(b=>b.onclick=()=>{const a=kvGet('n:'+r.k,[]).slice();a.splice(Number(b.dataset.rmn),1);kvSet('n:'+r.k,a);renderProg()});
+    const an=el.querySelector('[data-anotar]'); if(an) an.onclick=()=>{formK=r.k;renderProg()};
+    const hi=el.querySelector('[data-hist]'); if(hi) hi.onclick=()=>{histK=histK===r.k?null:r.k;renderProg()};
+    const f=el.querySelector('.notaform'); if(!f) return;
+    const inp=f.querySelector('input[type=text]'), concl=f.querySelector('.concl'), tr=trilhaDe(r.k);
+    const idxTrilha=()=>tr?tr.items.indexOf(inp.value.trim()):-1;
+    inp.oninput=()=>{concl.hidden=idxTrilha()<0};
+    f.querySelector('[data-pular]').onclick=()=>{formK=null;renderProg()};
+    f.onsubmit=e=>{
+      e.preventDefault();
+      const t=inp.value.trim(); formK=null;
+      if(t){
+        kvSet('n:'+r.k,kvGet('n:'+r.k,[]).concat([{d:s,t}]));
+        const ix=idxTrilha();
+        if(ix>=0&&!concl.hidden&&concl.querySelector('input').checked){const a=kvGet('t:'+tr.k,[]);if(!a.includes(ix))kvSet('t:'+tr.k,a.concat([ix]));renderTrilhas()}
+      }
+      renderProg();
+    };
   }
   document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;ui.set('sort',sortMode);renderProg()});
   document.getElementById('pprev').onclick=()=>{pcur.setDate(pcur.getDate()-1);renderProg()};
